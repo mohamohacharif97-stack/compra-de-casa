@@ -1,572 +1,1560 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
-<title>Compra de casa</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<meta name="theme-color" content="#0B2E26">
+<title>Compra de casa PRO — Banca Privada</title>
 <style>
   :root{
-    --bg:#eef3f1; --card:#ffffff; --ink:#14231e; --muted:#5a6d66;
-    --line:#d8e2dd; --brand:#0c6b4f; --brand-ink:#ffffff; --brand-soft:#e2f0ea;
-    --warn-bg:#fff3d6; --warn-ink:#6b4e00; --warn-line:#e8c96a;
-    --danger:#b3261e; --ok:#0c6b4f; --input-bg:#f7faf8;
-    --shadow:0 2px 14px rgba(20,35,30,.08);
+    --bg:#F4F6F8;
+    --card:#FFFFFF;
+    --card-alt:#F8FAFC;
+    --ink:#0F172A;
+    --muted:#64748B;
+    --line:#E2E8F0;
+    --green:#0B2E26;
+    --green-mid:#125142;
+    --green-soft:#E4F1ED;
+    --green-ink:#FFFFFF;
+    --blue:#1E4E79;
+    --blue-mid:#2B6CB0;
+    --blue-soft:#EBF3FA;
+    --gold:#C5A059;
+    --gold-dark:#9E7B34;
+    --gold-soft:#FAF4E6;
+    --red:#B42318;
+    --red-soft:#FEECEB;
+    --amber:#9A5B06;
+    --amber-soft:#FEF3DC;
+    --shadow:0 10px 30px rgba(11,46,38,.07);
+    --shadow-lg:0 18px 40px rgba(11,46,38,.16);
+    --radius:22px;
   }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0e1512; --card:#18211d; --ink:#eef4f1; --muted:#a7bab1;
-      --line:#2b3a33; --brand:#2fae82; --brand-ink:#07130e; --brand-soft:#1d332a;
-      --warn-bg:#3a2f10; --warn-ink:#ffd97a; --warn-line:#7a6420;
-      --danger:#ff8a80; --ok:#2fae82; --input-bg:#101915;
-      --shadow:0 2px 14px rgba(0,0,0,.35);
-    }
+  [data-theme="dark"]{
+    --bg:#0A1210;
+    --card:#121E1B;
+    --card-alt:#182824;
+    --ink:#F1F5F9;
+    --muted:#94A3B8;
+    --line:#243833;
+    --green:#1B5E4E;
+    --green-mid:#2A826C;
+    --green-soft:#1A352E;
+    --blue:#4B84BA;
+    --blue-soft:#1A2D40;
+    --gold:#D4AF6A;
+    --gold-dark:#E2C383;
+    --gold-soft:#2E2616;
+    --red:#F87171;
+    --red-soft:#3A1D1D;
+    --amber:#FBBF24;
+    --amber-soft:#332914;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --shadow-lg:0 18px 40px rgba(0,0,0,.5);
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-    font-size:17px; line-height:1.45;
-    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    margin:0;
+    background:radial-gradient(ellipse at 12% -10%, rgba(11,46,38,.09) 0, transparent 42%),
+               radial-gradient(ellipse at 92% 0%, rgba(197,160,89,.12) 0, transparent 36%),
+               var(--bg);
+    color:var(--ink);
+    font-family:"Avenir Next",Avenir,"Segoe UI",system-ui,-apple-system,sans-serif;
+    padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),0px));
+    transition:background .2s, color .2s;
   }
-  h1,h2,h3,.big{font-family:"Archivo",-apple-system,sans-serif}
-  main{max-width:760px;margin:0 auto;padding:16px 14px 48px}
-  section{background:var(--card);border:1px solid var(--line);border-radius:18px;
-    padding:18px 16px;margin:14px 0;box-shadow:var(--shadow)}
-  h2{font-size:22px;margin:0 0 4px}
-  .sub{color:var(--muted);margin:0 0 14px;font-size:15px}
-  /* Resumen */
-  .resumen{background:var(--brand);color:var(--brand-ink);border:none}
-  .resumen .sub{color:inherit;opacity:.85}
-  .falta-label{font-size:16px;font-weight:600;opacity:.9}
-  .falta{font-size:clamp(40px,11vw,58px);font-weight:800;line-height:1.05;margin:2px 0 10px;
-    font-variant-numeric:tabular-nums}
-  .barra{height:18px;border-radius:999px;background:rgba(127,127,127,.35);overflow:hidden}
-  .barra>div{height:100%;background:#ffd166;border-radius:999px;transition:width .35s ease;min-width:0}
-  @media (prefers-reduced-motion:reduce){.barra>div{transition:none}}
-  .pct{font-weight:700;margin-top:6px}
-  .cifras{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-  .cifra{background:rgba(127,127,127,.16);border-radius:14px;padding:12px}
-  .cifra .k{font-size:14px;opacity:.9}
-  .cifra .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
-  .desglose{margin:16px 0 0;padding:0;list-style:none;font-size:16px}
-  .desglose li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;
-    border-top:1px solid rgba(127,127,127,.3)}
-  .desglose b{font-variant-numeric:tabular-nums;white-space:nowrap}
-  .aviso{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);
-    border-radius:14px;padding:12px 14px;margin-top:14px;font-size:16px}
-  .aviso b{display:block}
-  /* Formularios */
-  label{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}
-  input,select{width:100%;min-height:48px;font-size:17px;color:var(--ink);
-    background:var(--input-bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
-  input:focus,select:focus{outline:3px solid var(--brand-soft);border-color:var(--brand)}
-  .fila{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  @media (max-width:520px){.fila{grid-template-columns:1fr}}
-  button{min-height:48px;font-size:17px;font-weight:700;border-radius:12px;border:none;
-    cursor:pointer;padding:10px 18px;font-family:inherit}
-  .btn{background:var(--brand);color:var(--brand-ink);width:100%;margin-top:16px}
-  .btn:active{opacity:.85}
-  .btn-suave{background:var(--brand-soft);color:var(--ink);width:100%}
-  .btn-borrar{background:transparent;color:var(--danger);min-height:40px;
-    font-size:15px;padding:6px 10px}
-  .nota{color:var(--muted);font-size:15px;margin:10px 0 0}
-  /* Listas */
-  .item{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
-  .item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-  .item-nombre{font-weight:800;font-size:19px;font-family:"Archivo",sans-serif;word-break:break-word}
-  .item-cant{font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .mini{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;text-align:center}
-  .mini>div{background:var(--input-bg);border-radius:10px;padding:8px 4px}
-  .mini .k{font-size:13px;color:var(--muted)}
-  .mini .v{font-weight:800;font-variant-numeric:tabular-nums}
-  .mini .v.deuda{color:var(--danger)}
-  .mini .v.ok{color:var(--ok)}
-  .hist{list-style:none;margin:10px 0 0;padding:0;font-size:15px}
-  .hist li{display:flex;justify-content:space-between;align-items:center;gap:8px;
-    padding:6px 0;border-top:1px solid var(--line)}
-  .hist b{font-variant-numeric:tabular-nums}
-  .vacio{color:var(--muted);margin:12px 0 0}
-  .estado{font-size:14px;font-weight:700;border-radius:999px;padding:4px 12px;white-space:nowrap;flex:none;align-self:center}
-  .estado.pagado{background:var(--brand-soft);color:var(--ok)}
-  .estado.pendiente{background:var(--warn-bg);color:var(--warn-ink)}
-  .acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .acciones button{flex:1}
-  .pill{display:inline-block;font-size:14px;font-weight:700;border-radius:999px;
-    padding:5px 12px;background:var(--warn-bg);color:var(--warn-ink)}
-  .pill.ok{background:var(--brand-soft);color:var(--ok)}
-  details>summary{min-height:48px;display:flex;align-items:center;cursor:pointer;
-    font-family:"Archivo",sans-serif;font-weight:800;font-size:22px;list-style:none}
-  details>summary::-webkit-details-marker{display:none}
-  details>summary::after{content:"▾";margin-left:auto;color:var(--muted)}
-  details[open]>summary::after{content:"▴"}
-  .total-linea{display:flex;justify-content:space-between;font-size:18px;font-weight:800;
-    margin-top:16px;padding-top:12px;border-top:2px solid var(--line)}
-  .total-linea b{font-variant-numeric:tabular-nums}
-  @media print{.btn,.btn-suave,.btn-borrar,.acciones{display:none}}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+    outline:2.5px solid var(--gold); outline-offset:2px;
+  }
+
+  /* Barra superior con reloj en directo */
+  .topbar{
+    position:sticky; top:0; z-index:25;
+    background:rgba(11,46,38,.96);
+    backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    color:#fff;
+    border-bottom:1px solid rgba(197,160,89,.38);
+    padding:10px 16px;
+  }
+  .topbar-inner{
+    max-width:1120px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+  }
+  .brand{display:flex; align-items:center; gap:10px; min-width:0}
+  .brand-mark{
+    width:36px; height:36px; border-radius:11px; flex:0 0 36px;
+    background:linear-gradient(135deg, #D9B972, #A88234);
+    color:#0B2E26; display:grid; place-items:center; font-weight:900; font-size:17px;
+    box-shadow:0 4px 12px rgba(197,160,89,.35);
+  }
+  .brand-text{min-width:0}
+  .brand-text b{display:block; font-size:15px; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .brand-text span{display:block; font-size:11px; color:rgba(255,255,255,.76); letter-spacing:.04em; text-transform:uppercase}
+  .live-clock{
+    text-align:right; flex:0 0 auto;
+    padding:5px 11px; border-radius:12px;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(197,160,89,.35);
+  }
+  .live-clock .time{font-size:14px; font-weight:800; font-variant-numeric:tabular-nums; color:#F5DFAA; letter-spacing:.02em; line-height:1.15}
+  .live-clock .date{font-size:11px; color:rgba(255,255,255,.82); text-transform:capitalize; line-height:1.2}
+
+  .wrap{max-width:1120px; margin:0 auto; padding:20px 16px 32px}
+  .dirty{
+    display:none; align-items:center; gap:12px; justify-content:space-between;
+    background:var(--gold-soft); color:var(--ink); border:1px solid var(--gold);
+    border-radius:14px; padding:10px 14px; margin-bottom:14px; font-size:14px;
+  }
+  .dirty.show{display:flex}
+  .dirty b{color:var(--gold-dark)}
+
+  h1{font-size:clamp(26px,5vw,36px); line-height:1.12; margin:2px 0 6px; font-weight:850; letter-spacing:-.035em; color:var(--ink)}
+  h2{font-size:20px; margin:0 0 4px; font-weight:800; letter-spacing:-.025em; color:var(--ink)}
+  h3{font-size:16px; margin:0; font-weight:780}
+  p{line-height:1.5}
+  .sub{color:var(--muted); margin:0 0 18px; font-size:15px}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:18px;
+  }
+  .hero{
+    background:linear-gradient(135deg, #07201A 0%, #0B2E26 52%, #13473B 100%);
+    color:#fff; border:1px solid rgba(197,160,89,.42);
+    box-shadow:var(--shadow-lg);
+    position:relative; overflow:hidden;
+  }
+  .hero:after{
+    content:""; position:absolute; width:240px; height:240px; border-radius:50%;
+    border:1px solid rgba(197,160,89,.24); right:-80px; top:-95px;
+    box-shadow:0 0 0 28px rgba(197,160,89,.06), 0 0 0 60px rgba(255,255,255,.025);
+    pointer-events:none;
+  }
+  .hero>*{position:relative; z-index:1}
+  .hero-badge{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:11px; font-weight:780; letter-spacing:.08em; text-transform:uppercase;
+    color:#F3D999; background:rgba(197,160,89,.16); border:1px solid rgba(197,160,89,.4);
+    padding:4px 10px; border-radius:99px; margin-bottom:10px;
+  }
+  .hero .label{opacity:.86; font-size:14px; font-weight:650}
+  .hero .big{font-size:clamp(36px,9vw,56px); font-weight:850; letter-spacing:-.04em; line-height:1.03; margin:6px 0; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+  .hero .note{opacity:.88; margin:0; font-size:14px}
+  .bar{height:12px; background:rgba(255,255,255,.18); border-radius:99px; overflow:hidden; margin:16px 0 8px}
+  .bar>i{display:block; height:100%; background:linear-gradient(90deg, #C5A059, #F0D28A); border-radius:99px; transition:width .4s ease}
+  .bar-row{display:flex; justify-content:space-between; gap:12px; font-size:13px; font-weight:700; color:rgba(255,255,255,.92)}
+
+  .grid{display:grid; gap:14px}
+  .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .summary-grid{grid-template-columns:1fr}
+  .dash-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+
+  .stat .k{color:var(--muted); font-size:12px; font-weight:780; text-transform:uppercase; letter-spacing:.06em}
+  .stat .v{font-size:clamp(22px,5vw,28px); font-weight:850; letter-spacing:-.03em; margin-top:4px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+  .stat .d{color:var(--muted); font-size:13px; margin-top:4px; line-height:1.4}
+  .stat.gold-accent{border-top:3px solid var(--gold)}
+  .stat.blue-accent{border-top:3px solid var(--blue)}
+  .stat.green-accent{border-top:3px solid var(--green-mid)}
+
+  .rows{margin-top:6px}
+  .row{display:flex; justify-content:space-between; gap:14px; padding:11px 0; border-top:1px solid var(--line); align-items:baseline; font-size:15px}
+  .row:first-child{border-top:none}
+  .row .rk{color:var(--muted)}
+  .row .rv{font-weight:760; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .row.total .rk,.row.total .rv{color:var(--gold-dark); font-weight:850}
+
+  .section-head{display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin:24px 0 12px}
+  .section-head p{color:var(--muted); margin:2px 0 0; font-size:14px}
+
+  .btn{
+    min-height:44px; border-radius:13px; border:1px solid var(--line); background:var(--card);
+    padding:9px 15px; font-weight:750; font-size:14px;
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    transition:transform .12s, box-shadow .15s, background .15s;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:linear-gradient(135deg,#0B2E26,#145344); color:#fff; border-color:#0B2E26; box-shadow:0 6px 14px rgba(11,46,38,.18)}
+  .btn.gold{background:linear-gradient(135deg,#C5A059,#A98235); color:#fff; border-color:#A98235}
+  .btn.soft{background:var(--green-soft); color:var(--green-mid); border-color:transparent}
+  .btn.blue-soft{background:var(--blue-soft); color:var(--blue); border-color:transparent}
+  .btn.danger{background:var(--red-soft); color:var(--red); border-color:transparent}
+  .btn.small{min-height:38px; padding:7px 12px; font-size:13px}
+  .btn.icon-only{min-height:34px; padding:4px 9px; font-size:12px; border-radius:9px}
+  .btn:disabled{opacity:.48; cursor:not-allowed}
+  .actions{display:flex; gap:9px; flex-wrap:wrap; margin-top:14px}
+  .actions .btn{flex:1 1 130px}
+
+  .pill{display:inline-flex; align-items:center; border-radius:99px; padding:4px 10px; font-size:12px; font-weight:760; background:var(--card-alt); color:var(--muted); border:1px solid var(--line)}
+  .pill.paid{background:var(--green-soft); color:var(--green-mid); border-color:transparent}
+  .pill.pending{background:var(--amber-soft); color:var(--amber); border-color:transparent}
+  .pill.debt{background:var(--red-soft); color:var(--red); border-color:transparent}
+  .pill.done{background:var(--blue-soft); color:var(--blue); border-color:transparent}
+  .pill.gold{background:var(--gold-soft); color:var(--gold-dark); border-color:rgba(197,160,89,.4)}
+
+  .item-head{display:flex; justify-content:space-between; gap:14px; align-items:flex-start}
+  .amount{font-size:22px; font-weight:850; letter-spacing:-.025em; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .meta{color:var(--muted); font-size:13px; line-height:1.45; margin-top:3px}
+  .empty{text-align:center; color:var(--muted); padding:26px 18px}
+  .empty b{color:var(--ink); display:block; font-size:16px; margin-bottom:4px}
+
+  .mini-bar{height:10px; background:var(--card-alt); border:1px solid var(--line); border-radius:99px; overflow:hidden; margin:11px 0 6px}
+  .mini-bar>i{display:block; height:100%; background:linear-gradient(90deg, var(--green), var(--green-mid)); border-radius:99px; transition:width .35s ease}
+
+  /* Visuales / Gráficas */
+  .visual-card{padding:18px; background:var(--card)}
+  .visual-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:14px}
+  .visual-head p{margin:3px 0 0; color:var(--muted); font-size:12.5px}
+  .donut-wrap{display:flex; align-items:center; gap:18px; min-height:132px}
+  .donut{width:122px; height:122px; flex:0 0 122px; border-radius:50%; display:grid; place-items:center; position:relative; background:conic-gradient(var(--green) 0 50%, var(--blue) 50% 100%)}
+  .donut:before{content:""; position:absolute; inset:14px; border-radius:50%; background:var(--card); box-shadow:inset 0 2px 6px rgba(15,23,42,.08)}
+  .donut-center{position:relative; text-align:center; z-index:1; padding:0 6px}
+  .donut-center b{display:block; font-size:16px; letter-spacing:-.03em; color:var(--ink); font-variant-numeric:tabular-nums}
+  .donut-center span{font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em}
+  .legend{display:grid; gap:10px; min-width:0; flex:1}
+  .legend-row{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px}
+  .legend-name{display:flex; align-items:center; gap:7px; color:var(--muted)}
+  .dot{width:10px; height:10px; border-radius:50%; display:inline-block; flex:0 0 10px}
+  .chart-bars{display:grid; gap:12px}
+  .chart-line{display:grid; grid-template-columns:76px 1fr auto; gap:10px; align-items:center; font-size:13px}
+  .chart-track{height:11px; background:var(--card-alt); border:1px solid var(--line); border-radius:99px; overflow:hidden}
+  .chart-fill{height:100%; border-radius:99px; transition:width .35s ease}
+  .chart-value{font-weight:780; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
+
+  /* Evolución mensual */
+  .monthly-chart{
+    display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px;
+    align-items:end; height:170px; padding:12px 6px 6px;
+    border-bottom:1.5px solid var(--line);
+  }
+  .m-col{display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:6px}
+  .m-bars{display:flex; align-items:flex-end; gap:4px; height:120px; width:100%; justify-content:center}
+  .m-bar{width:14px; border-radius:6px 6px 2px 2px; min-height:4px; transition:height .35s ease; cursor:help}
+  .m-bar.in{background:linear-gradient(180deg, #16654F, var(--green))}
+  .m-bar.out{background:linear-gradient(180deg, #D9B972, var(--gold-dark))}
+  .m-lbl{font-size:11px; font-weight:750; color:var(--muted); text-transform:capitalize}
+  .m-legend{display:flex; gap:16px; justify-content:center; margin-top:12px; font-size:12px; color:var(--muted); font-weight:680; flex-wrap:wrap}
+  .m-legend span{display:inline-flex; align-items:center; gap:6px}
+
+  /* Simulador de hipoteca */
+  .sim-result{
+    background:var(--green-soft); border:1px solid var(--line); border-radius:16px;
+    padding:14px 16px; margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;
+  }
+  .sim-result .big-cuota{font-size:26px; font-weight:850; color:var(--green-mid); font-variant-numeric:tabular-nums}
+  .sim-field{display:flex; flex-direction:column; gap:5px}
+  .sim-field label{font-size:12px; font-weight:750; color:var(--muted); text-transform:uppercase; letter-spacing:.04em}
+  .sim-field input{min-height:42px; border:1.5px solid var(--line); border-radius:11px; background:var(--card-alt); padding:6px 10px; font-weight:750; font-size:15px}
+
+  /* Filtros de historial */
+  .filter-bar{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px}
+  .filter-bar input,.filter-bar select{
+    min-height:40px; border:1.5px solid var(--line); border-radius:11px; background:var(--card-alt);
+    padding:6px 10px; font-size:13.5px; flex:1 1 130px;
+  }
+
+  .quick-actions{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px}
+  .quick-action{
+    display:flex; align-items:center; gap:10px; padding:13px;
+    border:1px solid var(--line); border-radius:16px; background:var(--card);
+    font-weight:750; font-size:13.5px; text-align:left; min-height:58px;
+    box-shadow:0 4px 14px rgba(15,23,42,.04);
+  }
+  .quick-action:hover{border-color:var(--gold)}
+  .quick-icon{
+    width:34px; height:34px; border-radius:11px; display:grid; place-items:center;
+    font-size:17px; flex:0 0 34px; font-weight:800;
+  }
+  .quick-icon.g{background:var(--green-soft); color:var(--green-mid)}
+  .quick-icon.b{background:var(--blue-soft); color:var(--blue)}
+  .quick-icon.go{background:var(--gold-soft); color:var(--gold-dark)}
+
+  .seg{display:flex; background:var(--card-alt); border:1px solid var(--line); border-radius:14px; padding:4px; gap:4px; margin:0 0 14px}
+  .seg button{flex:1; min-height:40px; border:0; border-radius:10px; background:transparent; font-weight:730; color:var(--muted); padding:6px; font-size:14px}
+  .seg button[aria-pressed="true"]{background:var(--card); color:var(--ink); box-shadow:0 2px 8px rgba(11,46,38,.12)}
+
+  .movements{margin-top:8px}
+  .movement{display:flex; justify-content:space-between; gap:12px; padding:11px 0; border-top:1px solid var(--line); align-items:center}
+  .movement:first-child{border-top:none}
+  .movement .m-right{display:flex; align-items:center; gap:8px; flex:0 0 auto}
+  .movement .m-amt{font-weight:820; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .pos{color:#12654F}
+  [data-theme="dark"] .pos{color:#34D399}
+  .neg{color:var(--red)}
+  details{margin-top:12px}
+  summary{min-height:40px; display:flex; align-items:center; font-weight:740; cursor:pointer; color:var(--blue)}
+
+  /* Perfil */
+  .profile-hero{
+    display:flex; align-items:center; gap:18px;
+    background:linear-gradient(135deg, #0B2E26 0%, #15493C 62%, #1E4E79 100%);
+    color:#fff; border:1px solid rgba(197,160,89,.45);
+  }
+  .avatar-box{position:relative; width:84px; height:84px; flex:0 0 84px}
+  .avatar{
+    width:84px; height:84px; border-radius:50%; object-fit:cover;
+    border:3px solid var(--gold); background:rgba(255,255,255,.14);
+    display:grid; place-items:center; font-size:30px; font-weight:850; color:#F5DFAA;
+    overflow:hidden;
+  }
+  .avatar img{width:100%; height:100%; object-fit:cover; display:block}
+  .avatar-edit{
+    position:absolute; right:-2px; bottom:-2px; width:30px; height:30px; border-radius:50%;
+    border:2px solid #fff; background:var(--gold); color:#0B2E26;
+    display:grid; place-items:center; font-size:14px; font-weight:900; padding:0;
+  }
+  .profile-info h2{color:#fff; font-size:22px; margin:0 0 3px}
+  .profile-info p{margin:0; color:rgba(255,255,255,.82); font-size:13.5px}
+
+  .setting-row{
+    display:flex; justify-content:space-between; align-items:center; gap:14px;
+    padding:13px 0; border-top:1px solid var(--line);
+  }
+  .setting-row:first-child{border-top:none}
+  .setting-row b{display:block; font-size:15px}
+  .setting-row span{display:block; font-size:13px; color:var(--muted); margin-top:2px}
+  .switch{position:relative; width:48px; height:28px; flex:0 0 48px}
+  .switch input{opacity:0; width:0; height:0}
+  .slider{position:absolute; inset:0; background:#94A3B8; border-radius:99px; transition:.2s; cursor:pointer}
+  .slider:before{content:""; position:absolute; width:22px; height:22px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; box-shadow:0 2px 4px rgba(0,0,0,.18)}
+  .switch input:checked + .slider{background:var(--green-mid)}
+  .switch input:checked + .slider:before{transform:translateX(20px)}
+  .privacy-blur .money-val{filter:blur(7px); user-select:none}
+
+  /* Menú inferior */
+  nav.tabs{
+    position:fixed; left:0; right:0; bottom:0; z-index:30;
+    background:var(--card);
+    border-top:1px solid var(--line);
+    box-shadow:0 -8px 26px rgba(11,46,38,.08);
+    padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px),0px));
+  }
+  nav.tabs .inner{max-width:720px; margin:0 auto; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px}
+  nav.tabs button{
+    min-height:56px; border:0; border-radius:14px; background:transparent; color:var(--muted);
+    font-size:12px; font-weight:750; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:6px 2px;
+    transition:all .15s;
+  }
+  nav.tabs button svg{width:22px; height:22px}
+  nav.tabs button[aria-selected="true"]{background:var(--green-soft); color:var(--green-mid); box-shadow:inset 0 -2px 0 var(--gold)}
+
+  .panel{display:none}.panel.active{display:block}
+  .warn{background:var(--gold-soft); border:1px solid rgba(197,160,89,.45); border-radius:14px; padding:12px 14px; font-size:13.5px; line-height:1.45}
+
+  /* Modal */
+  .overlay{display:none; position:fixed; inset:0; z-index:50; background:rgba(7,32,26,.6); backdrop-filter:blur(4px); align-items:flex-end; justify-content:center}
+  .overlay.show{display:flex}
+  .sheet{
+    background:var(--card); color:var(--ink); width:100%; max-width:560px; max-height:92dvh; overflow:auto;
+    border-radius:24px 24px 0 0; padding:20px 18px calc(22px + max(env(safe-area-inset-bottom,0px),0px));
+    box-shadow:var(--shadow-lg); border-top:3px solid var(--gold);
+  }
+  .sheet-head{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:8px}
+  .close{width:40px; height:40px; border-radius:50%; border:1px solid var(--line); background:var(--card-alt); font-size:21px; line-height:1; flex:0 0 auto}
+  .field{margin:13px 0}
+  .field label{display:block; font-weight:750; font-size:14px; margin-bottom:6px}
+  .field input,.field select,.field textarea{
+    width:100%; min-height:48px; border:1.5px solid var(--line); border-radius:13px; background:var(--card-alt);
+    padding:10px 13px; font-size:16px;
+  }
+  .choices{display:grid; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); gap:8px}
+  .choices label{
+    margin:0; border:1.5px solid var(--line); border-radius:13px; padding:10px; min-height:46px;
+    display:flex; align-items:center; gap:8px; font-weight:680; cursor:pointer; font-size:14px;
+  }
+  .choices input{width:18px; height:18px; flex:0 0 auto; accent-color:var(--green-mid)}
+  .form-error{display:none; background:var(--red-soft); color:var(--red); border-radius:12px; padding:10px 13px; font-weight:680; font-size:13.5px; margin-top:10px}
+  .form-error.show{display:block}
+  .toast{
+    position:fixed; left:50%; transform:translate(-50%,18px); bottom:calc(100px + max(env(safe-area-inset-bottom,0px),0px));
+    z-index:60; background:var(--green); color:#fff; border:1px solid var(--gold);
+    padding:12px 18px; border-radius:14px; font-weight:720; font-size:14px;
+    opacity:0; pointer-events:none; transition:.25s; max-width:calc(100vw - 32px); text-align:center; box-shadow:var(--shadow-lg);
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+  @media (max-width:640px){
+    .dash-grid,.grid3{grid-template-columns:1fr}
+    .quick-actions{grid-template-columns:1fr 1fr}
+    .donut-wrap{gap:14px}
+    .donut{width:108px; height:108px; flex-basis:108px}
+    .profile-hero{flex-direction:column; text-align:center}
+    .dirty{flex-direction:column; align-items:flex-start}
+    .dirty .btn{width:100%}
+  }
+  @media (min-width:760px){
+    .summary-grid{grid-template-columns:1.3fr .7fr; align-items:stretch}
+    .overlay{align-items:center; padding:20px}
+    .sheet{border-radius:24px; padding-bottom:20px}
+  }
+  @media print{
+    .topbar, nav.tabs, .quick-actions, .dirty, .actions, .filter-bar, .overlay, .toast{display:none!important}
+    body{background:#fff!important; color:#000!important; padding:0!important}
+    .panel{display:block!important; page-break-after:always}
+    .card{box-shadow:none!important; border:1px solid #ccc!important}
+  }
 </style>
 </head>
 <body>
-<main>
 
-  <!-- RESUMEN -->
-  <section class="resumen" aria-label="Resumen">
-    <div class="falta-label" id="faltaLabel">Te falta juntar</div>
-    <div class="falta" id="falta">—</div>
-    <div class="barra" role="progressbar" aria-label="Progreso hacia el objetivo"
-         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barraWrap">
-      <div id="barra" style="width:0%"></div>
-    </div>
-    <div class="pct" id="pct">0% del objetivo</div>
-    <div class="cifras">
-      <div class="cifra"><div class="k">Objetivo en mano</div><div class="v" id="objetivo">—</div></div>
-      <div class="cifra"><div class="k">Ya tienes + ya pagado</div><div class="v" id="conseguido">—</div></div>
-      <div class="cifra"><div class="k">Dinero que tienes hoy</div><div class="v" id="tengo">—</div></div>
-      <div class="cifra"><div class="k">Ya pagado</div><div class="v" id="pagado">—</div></div>
-    </div>
-    <ul class="desglose" id="desglose"></ul>
-    <div class="aviso" id="avisoHipoteca" hidden></div>
-  </section>
+<svg class="sr" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z"/><circle cx="16.5" cy="15" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.6.7 2.7 2.2 3.1 4.6"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22Z"/><path d="M9 7h6M9 11h6M9 15h4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.4-4 4.8-6 8-6s6.6 2 8 6"/></symbol>
+</svg>
 
-  <!-- CAMBIAR PRECIOS -->
-  <section>
-    <details id="preciosBox" open>
-      <summary>Cambiar precios</summary>
-      <p class="sub">Cambia cualquier cantidad y todo se calcula solo.</p>
-      <div class="fila">
-        <div><label for="pTotal">Precio total de la casa (€)</label>
-          <input id="pTotal" type="number" inputmode="decimal" min="0" step="any"></div>
-        <div><label for="pFuera">Fuera de escritura (€)</label>
-          <input id="pFuera" type="number" inputmode="decimal" min="0" step="any"></div>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">€</div>
+      <div class="brand-text">
+        <b>Compra de casa PRO</b>
+        <span>Banca Privada · Control Patrimonial</span>
       </div>
-      <div class="fila">
-        <div><label for="pEscritura">En escritura (€)</label>
-          <input id="pEscritura" type="number" inputmode="decimal" min="0" step="any"></div>
-        <div><label for="pHipoteca">Hipoteca del banco (€)</label>
-          <input id="pHipoteca" type="number" inputmode="decimal" min="0" step="any"></div>
-      </div>
-      <div class="fila">
-        <div><label for="pImpuesto">Impuesto de compra (€)</label>
-          <input id="pImpuesto" type="number" inputmode="decimal" min="0" step="any"></div>
-        <div><label for="pNotaria">Notario y registro (€)</label>
-          <input id="pNotaria" type="number" inputmode="decimal" min="0" step="any"></div>
-      </div>
-      <p class="nota">El impuesto se pone solo al 10% de la escritura. Si el banco o la
-        gestoría te dan otra cantidad, escríbela encima.</p>
-    </details>
-  </section>
-
-  <!-- MI DINERO -->
-  <section>
-    <h2>Mi dinero</h2>
-    <p class="sub">El dinero tuyo que tienes hoy. No apuntes aquí el dinero que te
-      presta la gente: eso va en su nombre, abajo.</p>
-    <div class="fila">
-      <div><label for="dineroCasa">En casa (€)</label>
-        <input id="dineroCasa" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
-      <div><label for="dineroBanco">En el banco (€)</label>
-        <input id="dineroBanco" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
     </div>
-    <div class="total-linea"><span>Mi dinero en total</span><b id="miDineroTotal">0 €</b></div>
-  </section>
-
-  <!-- GENTE QUE ME PRESTA -->
-  <section>
-    <h2>Gente que me presta</h2>
-    <p class="sub">Familia y amigos. Este dinero suma para el objetivo, y aquí
-      apuntas lo que vas devolviendo a cada persona.</p>
-    <div id="personas"></div>
-    <p class="vacio" id="personasVacio">Todavía no has apuntado a nadie.</p>
-    <div class="total-linea"><span>Me falta devolver en total</span><b id="deudaTotal">0 €</b></div>
-
-    <label for="nuevaPersonaNombre">Nombre de la persona</label>
-    <input id="nuevaPersonaNombre" type="text" placeholder="Ej.: mi padre" autocomplete="off">
-    <label for="nuevaPersonaCantidad">Cuánto te presta (€)</label>
-    <input id="nuevaPersonaCantidad" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
-    <button class="btn" id="btnPersona" type="button">Añadir persona</button>
-  </section>
-
-  <!-- GASTOS Y PAGOS -->
-  <section>
-    <h2>Gastos y pagos</h2>
-    <p class="sub">Arras, pagos de la casa y gastos nuevos. Cuando pagues algo,
-      márcalo como pagado y suma para el objetivo.</p>
-    <div id="gastos"></div>
-    <p class="vacio" id="gastosVacio">No hay gastos apuntados.</p>
-    <div class="total-linea"><span>Pendiente de pagar</span><b id="pendienteTotal">0 €</b></div>
-
-    <label for="nuevoGastoNombre">Qué es</label>
-    <input id="nuevoGastoNombre" type="text" placeholder="Ej.: mudanza" autocomplete="off">
-    <div class="fila">
-      <div><label for="nuevoGastoCantidad">Cantidad (€)</label>
-        <input id="nuevoGastoCantidad" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
-      <div><label for="nuevoGastoTipo">Tipo</label>
-        <select id="nuevoGastoTipo">
-          <option value="extra">Gasto nuevo (suma al coste)</option>
-          <option value="precio">Parte del precio / impuesto / notario</option>
-        </select></div>
+    <div class="live-clock" aria-live="off">
+      <div class="time" id="clockTime">--:--:--</div>
+      <div class="date" id="clockDate">--</div>
     </div>
-    <button class="btn" id="btnGasto" type="button">Añadir gasto</button>
-    <p class="nota">El impuesto y el notario ya están en «Cambiar precios»: no los
-      añadas otra vez como gasto nuevo.</p>
+  </div>
+</header>
+
+<main class="wrap" id="appMain">
+  <div id="dirtyBar" class="dirty" role="status">
+    <span><b>Cambios sin exportar.</b> Guarda una copia de seguridad para no perder nada.</span>
+    <button type="button" class="btn gold small" data-action="export">Exportar JSON</button>
+  </div>
+
+  <!-- INICIO -->
+  <section class="panel active" id="panel-inicio" aria-label="Inicio">
+    <h1>Tu casa, bajo control</h1>
+    <p class="sub">Resumen ejecutivo de liquidez, objetivo de compra, deudas, hipoteca y evolución mensual.</p>
+
+    <div class="grid summary-grid">
+      <div class="card hero" id="heroCard"></div>
+      <div class="grid" id="summaryStats"></div>
+    </div>
+
+    <div class="section-head">
+      <div><h2>Gráficas y análisis</h2><p>Porcentajes, distribución de fondos y evolución mensual.</p></div>
+    </div>
+    <div class="dash-grid">
+      <div class="card visual-card">
+        <div class="visual-head"><div><h3>Dónde está tu dinero</h3><p>Distribución Casa vs. Banco</p></div><span class="pill gold">Liquidez</span></div>
+        <div id="moneyDonut" class="donut-wrap"></div>
+      </div>
+      <div class="card visual-card">
+        <div class="visual-head"><div><h3>Objetivo de compra</h3><p>Progreso del capital propio</p></div><span class="pill paid">Meta</span></div>
+        <div id="goalVisual"></div>
+      </div>
+      <div class="card visual-card">
+        <div class="visual-head"><div><h3>Gastos de la operación</h3><p>Pagados frente a pendientes</p></div><span class="pill done">Operación</span></div>
+        <div id="expenseVisual"></div>
+      </div>
+      <div class="card visual-card">
+        <div class="visual-head"><div><h3>Devolución de deudas</h3><p>Porcentaje devuelto</p></div><span class="pill pending">Compromiso</span></div>
+        <div id="debtVisual"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="visual-head">
+        <div><h3>Evolución mensual</h3><p>Entradas y salidas registradas en los últimos 6 meses</p></div>
+        <span class="pill">Histórico</span>
+      </div>
+      <div id="monthlyChart"></div>
+    </div>
+
+    <!-- Simulador de hipoteca -->
+    <div class="section-head">
+      <div><h2>Simulador de cuota mensual</h2><p>Estimación orientativa de tu futura hipoteca.</p></div>
+    </div>
+    <div class="card">
+      <div class="grid grid3">
+        <div class="sim-field">
+          <label for="simAmount">Importe hipoteca</label>
+          <input id="simAmount" type="number" min="0" step="1000">
+        </div>
+        <div class="sim-field">
+          <label for="simYears">Plazo (años)</label>
+          <input id="simYears" type="number" min="1" max="40" step="1">
+        </div>
+        <div class="sim-field">
+          <label for="simRate">Interés anual (TIN %)</label>
+          <input id="simRate" type="number" min="0" max="15" step="0.1">
+        </div>
+      </div>
+      <div class="sim-result" id="simResult"></div>
+    </div>
+
+    <div class="section-head"><div><h2>Acciones rápidas</h2><p>Registra movimientos al instante.</p></div></div>
+    <div class="quick-actions">
+      <button class="quick-action" type="button" data-action="balance" data-place="casa"><span class="quick-icon g">⌂</span>Efectivo en casa</button>
+      <button class="quick-action" type="button" data-action="balance" data-place="banco"><span class="quick-icon b">▤</span>Saldo en banco</button>
+      <button class="quick-action" type="button" data-action="add-loan"><span class="quick-icon go">＋</span>Nuevo préstamo</button>
+      <button class="quick-action" type="button" data-action="add-expense"><span class="quick-icon g">€</span>Añadir gasto</button>
+    </div>
+
+    <div class="section-head">
+      <div><h2>Las cuentas claras</h2><p>Desglose de precio, hipoteca y gastos extra.</p></div>
+      <button type="button" class="btn soft small" data-action="edit-goal">Editar objetivo</button>
+    </div>
+    <div class="card"><div class="rows" id="breakdown"></div></div>
+
+    <div class="section-head">
+      <div><h2>Próximos pagos</h2><p>Gastos pendientes ordenados por fecha.</p></div>
+      <button type="button" class="btn blue-soft small" data-tab-go="gastos">Ver todos</button>
+    </div>
+    <div class="grid" id="nextPayments"></div>
   </section>
 
-  <!-- GUARDAR -->
-  <section>
-    <h2>Guardar mis datos</h2>
-    <p class="sub">Descarga tu archivo de datos y guárdalo en tu móvil. La próxima
-      vez, ábrelo aquí y sigue donde estabas.</p>
-    <span class="pill ok" id="estadoGuardado">Sin cambios</span>
-    <button class="btn" id="btnDescargar" type="button">Descargar mis datos</button>
-    <label for="archivoDatos">Abrir mis datos guardados</label>
-    <input id="archivoDatos" type="file" accept=".json,application/json">
-    <button class="btn-suave" id="btnCopiar" type="button" style="margin-top:16px">Copiar resumen</button>
-    <p class="nota" id="copiadoNota" hidden>Resumen copiado.</p>
-    <button class="btn-borrar" id="btnReiniciar" type="button" style="margin-top:10px">Empezar de cero</button>
+  <!-- DINERO -->
+  <section class="panel" id="panel-dinero" aria-label="Dinero">
+    <h1>Dinero</h1>
+    <p class="sub">Liquidez disponible en casa y en tu cuenta bancaria.</p>
+    <div class="grid grid2" id="balanceCards"></div>
+    <div class="card" style="margin-top:14px">
+      <div class="rows" id="balanceTotal"></div>
+      <p class="meta">Los préstamos registrados en <b>Deudas</b> se suman automáticamente al lugar que elijas para no duplicar saldos.</p>
+    </div>
+    <div class="section-head">
+      <div><h2>Historial de movimientos</h2><p>Busca, filtra por lugar o tipo, o elimina un registro.</p></div>
+    </div>
+    <div class="card">
+      <div class="filter-bar">
+        <input id="mvSearch" type="search" placeholder="Buscar concepto…">
+        <select id="mvPlace" aria-label="Filtrar por lugar">
+          <option value="all">Todos los lugares</option>
+          <option value="casa">Solo Casa</option>
+          <option value="banco">Solo Banco</option>
+        </select>
+        <select id="mvType" aria-label="Filtrar por tipo">
+          <option value="all">Entradas y salidas</option>
+          <option value="in">Solo entradas (+)</option>
+          <option value="out">Solo salidas (−)</option>
+        </select>
+      </div>
+      <div id="movementList"></div>
+    </div>
   </section>
 
+  <!-- DEUDAS -->
+  <section class="panel" id="panel-deudas" aria-label="Deudas">
+    <h1>Deudas</h1>
+    <p class="sub">Personas que te han prestado dinero, devoluciones y saldos pendientes.</p>
+    <div class="grid grid2" id="peopleStats"></div>
+    <div class="section-head">
+      <div><h2>Personas y préstamos</h2><p>Pulsa «Devolver dinero» para registrar un pago.</p></div>
+      <button type="button" class="btn primary" data-action="add-loan">+ Añadir préstamo</button>
+    </div>
+    <div class="grid" id="peopleList"></div>
+  </section>
+
+  <!-- GASTOS -->
+  <section class="panel" id="panel-gastos" aria-label="Gastos">
+    <h1>Gastos</h1>
+    <p class="sub">Arras, impuestos, notaría, registro y otros costes de la compra.</p>
+    <div class="seg" role="group" aria-label="Filtrar gastos">
+      <button type="button" data-filter="all" aria-pressed="true">Todos</button>
+      <button type="button" data-filter="pending" aria-pressed="false">Pendientes</button>
+      <button type="button" data-filter="paid" aria-pressed="false">Pagados</button>
+    </div>
+    <div class="section-head" style="margin-top:0">
+      <div><h2>Lista de gastos</h2><p id="expensesSub"></p></div>
+      <button type="button" class="btn primary" data-action="add-expense">+ Añadir gasto</button>
+    </div>
+    <div class="grid" id="expenseList"></div>
+  </section>
+
+  <!-- PERFIL Y AJUSTES -->
+  <section class="panel" id="panel-perfil" aria-label="Perfil y ajustes">
+    <h1>Perfil y ajustes</h1>
+    <p class="sub">Tus datos personales, preferencias, tema visual, privacidad y copias de seguridad.</p>
+
+    <div class="card profile-hero">
+      <div class="avatar-box">
+        <div class="avatar" id="profileAvatar">TP</div>
+        <button type="button" class="avatar-edit" data-action="pick-photo" title="Cambiar fotografía" aria-label="Cambiar fotografía">✎</button>
+        <input type="file" id="photoInput" accept="image/*" class="sr" aria-label="Subir fotografía de perfil">
+      </div>
+      <div class="profile-info">
+        <h2 id="profileDisplayName">Titular del Plan</h2>
+        <p id="profileDisplayMeta">Elche, España · Sin correo configurado</p>
+        <div class="actions" style="margin-top:10px">
+          <button type="button" class="btn gold small" data-action="edit-profile">Editar perfil</button>
+          <button type="button" class="btn small" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.28)" data-action="pick-photo">Cambiar foto</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>Datos personales</h2>
+      <div class="rows" id="profileRows"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>Ajustes y preferencias</h2>
+      <div class="setting-row">
+        <div><b>Moneda</b><span>Formato de importes en toda la aplicación</span></div>
+        <select id="currencySelect" aria-label="Moneda" style="min-height:42px;border:1.5px solid var(--line);border-radius:11px;padding:6px 10px;background:var(--card-alt);font-weight:750">
+          <option value="EUR">EUR (€)</option>
+          <option value="USD">USD ($)</option>
+          <option value="GBP">GBP (£)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div><b>Modo oscuro</b><span>Apariencia nocturna elegante</span></div>
+        <label class="switch">
+          <input type="checkbox" id="darkToggle" aria-label="Activar modo oscuro">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-row">
+        <div><b>Modo privacidad</b><span>Oculta y difumina los importes en pantalla</span></div>
+        <label class="switch">
+          <input type="checkbox" id="privacyToggle" aria-label="Activar modo privacidad">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-row">
+        <div><b>Mostrar segundos en el reloj</b><span>Reloj en directo en la cabecera superior</span></div>
+        <label class="switch">
+          <input type="checkbox" id="secondsToggle" aria-label="Mostrar segundos en el reloj">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-row">
+        <div><b>Objetivo de compra</b><span>Precio de la vivienda e hipoteca estimada</span></div>
+        <button type="button" class="btn soft small" data-action="edit-goal">Cambiar</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>Copias de seguridad y exportación</h2>
+      <p class="meta" id="lastBackupMeta" style="margin:6px 0 12px">Tus datos se guardan automáticamente en este navegador.</p>
+      <div class="warn"><b>Recomendación:</b> exporta una copia JSON periódicamente y guárdala en un lugar seguro.</div>
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="export">Exportar copia (JSON)</button>
+        <button type="button" class="btn blue-soft" data-action="import">Importar copia</button>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn soft" data-action="export-csv">Exportar movimientos (CSV)</button>
+        <button type="button" class="btn gold" data-action="print-pdf">Imprimir / PDF</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" class="sr" aria-label="Elegir archivo de datos">
+      <div class="actions">
+        <button type="button" class="btn small" data-action="download-app">Descargar app (HTML)</button>
+        <button type="button" class="btn danger small" data-action="reset">Empezar de cero</button>
+      </div>
+    </div>
+  </section>
 </main>
+
+<nav class="tabs" aria-label="Menú principal">
+  <div class="inner">
+    <button type="button" data-tab="inicio" aria-selected="true"><svg><use href="#i-home"/></svg>Inicio</button>
+    <button type="button" data-tab="dinero" aria-selected="false"><svg><use href="#i-wallet"/></svg>Dinero</button>
+    <button type="button" data-tab="deudas" aria-selected="false"><svg><use href="#i-people"/></svg>Deudas</button>
+    <button type="button" data-tab="gastos" aria-selected="false"><svg><use href="#i-receipt"/></svg>Gastos</button>
+    <button type="button" data-tab="perfil" aria-selected="false"><svg><use href="#i-user"/></svg>Perfil</button>
+  </div>
+</nav>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 (function(){
   "use strict";
-  var eur = new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:0});
-  function fmt(n){ return eur.format(Math.round(n||0)); }
-  function num(v){ var n = parseFloat(String(v).replace(",",".")); return isNaN(n)||n<0 ? 0 : n; }
-  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
-    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-  function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
-  function hoy(){ var d=new Date(); return d.getFullYear()+"-"+
-    String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-  function fechaBonita(f){
-    if(!f) return "";
-    var p=f.split("-"); if(p.length!==3) return f;
-    return p[2]+"/"+p[1]+"/"+p[0];
-  }
 
-  function estadoInicial(){
+  function initialState(){
     return {
-      precios:{ total:194000, fuera:40000, escritura:154000, hipoteca:150000,
-                impuesto:15400, notaria:2000, impuestoManual:false },
-      dinero:{ casa:0, banco:0 },
-      personas:[],
-      gastos:[
-        {id:uid(), nombre:"Arras ya pagadas", cantidad:2000, tipo:"precio", pagado:true},
-        {id:uid(), nombre:"Arras al firmar el contrato (30 dic)", cantidad:16000, tipo:"precio", pagado:false}
-      ]
+      version: 4,
+      lastBackup: "",
+      profile: {
+        name: "Titular del Plan",
+        email: "",
+        phone: "",
+        city: "Elche, España",
+        dni: "",
+        photo: ""
+      },
+      settings: {
+        currency: "EUR",
+        privacy: false,
+        showSeconds: true,
+        dark: false
+      },
+      sim: {
+        years: 30,
+        rate: 2.8
+      },
+      goal: { price: 194000, mortgage: 150000 },
+      balances: { casa: 0, banco: 0 },
+      people: [],
+      expenses: [
+        { id:"exp-arras-1", name:"Arras", amount:2000, status:"paid", category:"price", date:"2026-12-24", note:"Ya pagado" },
+        { id:"exp-arras-2", name:"Arras al firmar el contrato", amount:16000, status:"pending", category:"price", date:"2026-12-30", note:"Firma el 30 de diciembre" },
+        { id:"exp-impuestos", name:"Impuestos de la compra", amount:19400, status:"pending", category:"extra", date:"", note:"Estimado, a confirmar" },
+        { id:"exp-notaria", name:"Notaría y registro", amount:2000, status:"pending", category:"extra", date:"", note:"Estimado, a confirmar" }
+      ],
+      movements: []
     };
   }
-  var S = estadoInicial();
-  var sucio = false;
+
+  var STORAGE_KEY = "compra-de-casa-pro-v4";
+  var state = initialState();
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("compra-de-casa-pro-v3") || localStorage.getItem("compra-de-casa-pro-v2");
+    if (saved) {
+      var parsed = JSON.parse(saved);
+      var raw = parsed && parsed.data ? parsed.data : parsed;
+      var s = sanitizeState(raw);
+      if (s) state = s;
+    }
+  } catch(e){}
+
+  var dirty = false;
+  var expenseFilter = "all";
+  var confirmCallback = null;
+  var pendingImport = null;
+
+  var $ = function(sel, root){ return (root||document).querySelector(sel); };
+  var $$ = function(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); };
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function uid(){ return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8); }
+  function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+  function round2(n){ return Math.round(n*100)/100; }
+
+  function money(n){
+    var cur = (state.settings && state.settings.currency) || "EUR";
+    return new Intl.NumberFormat("es-ES",{style:"currency",currency:cur,minimumFractionDigits:0,maximumFractionDigits:2}).format(round2(num(n)));
+  }
+  function mSpan(n){ return '<span class="money-val">' + esc(money(n)) + '</span>'; }
+
+  function parseAmount(str){
+    if (str==null) return NaN;
+    var s = String(str).trim().replace(/[€$£\s]/g,"");
+    if (!s) return NaN;
+    if (s.indexOf(",")>=0) s = s.replace(/\./g,"").replace(",",".");
+    var n = Number(s);
+    return isFinite(n) ? round2(n) : NaN;
+  }
+  function todayISO(){
+    var d = new Date();
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+  function nowTimeStr(){
+    var d = new Date();
+    return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  }
+  function fmtDate(iso){
+    if (!iso) return "";
+    var p = String(iso).split("-");
+    if (p.length!==3) return iso;
+    var d = new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+    if (isNaN(d)) return iso;
+    return new Intl.DateTimeFormat("es-ES",{day:"numeric",month:"long",year:"numeric"}).format(d);
+  }
+  function placeName(place){ return place==="casa" ? "Casa" : place==="banco" ? "Banco" : "Sin descontar"; }
+
+  function applyTheme(){
+    document.documentElement.setAttribute("data-theme", state.settings && state.settings.dark ? "dark" : "light");
+  }
+  applyTheme();
+
+  /* Reloj en directo */
+  function updateClock(){
+    var d = new Date();
+    var showSec = !(state.settings && state.settings.showSeconds === false);
+    var opts = { hour:"2-digit", minute:"2-digit", hour12:false };
+    if (showSec) opts.second = "2-digit";
+    var timeEl = $("#clockTime"), dateEl = $("#clockDate");
+    if (timeEl) timeEl.textContent = d.toLocaleTimeString("es-ES", opts);
+    if (dateEl) dateEl.textContent = d.toLocaleDateString("es-ES", { weekday:"short", day:"numeric", month:"short", year:"numeric" });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  function saveLocal(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({savedAt:new Date().toISOString(), data:state})); }
+    catch(e){ toast("No se pudo guardar localmente. Exporta una copia JSON."); }
+  }
+  function markDirty(){ dirty = true; $("#dirtyBar").classList.add("show"); saveLocal(); }
+  function markClean(){ dirty = false; $("#dirtyBar").classList.remove("show"); saveLocal(); }
+  window.addEventListener("beforeunload", function(ev){ if (dirty){ ev.preventDefault(); ev.returnValue=""; } });
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("#toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+  }
+
+  function addMovement(label, amount, place, date){
+    state.movements.unshift({
+      id:uid(), label:label, amount:round2(amount), place:place,
+      date:date || todayISO(), time:nowTimeStr()
+    });
+  }
+  function applyBalance(place, delta, label, date){
+    if (place!=="casa" && place!=="banco") return;
+    state.balances[place] = round2(num(state.balances[place]) + delta);
+    addMovement(label, delta, place, date);
+  }
 
   function calc(){
-    var p=S.precios;
-    var prestado=0, devuelto=0;
-    S.personas.forEach(function(per){
-      prestado+=per.prestado;
-      per.devoluciones.forEach(function(d){ devuelto+=d.cantidad; });
+    var price = num(state.goal.price), mortgage = num(state.goal.mortgage);
+    var extra = 0, paid = 0, pending = 0, priceExpenses = 0;
+    state.expenses.forEach(function(e){
+      if (e.category==="extra") extra += num(e.amount); else priceExpenses += num(e.amount);
+      if (e.status==="paid") paid += num(e.amount); else pending += num(e.amount);
     });
-    var gastosExtra=0, pagado=0, pendiente=0;
-    S.gastos.forEach(function(g){
-      if(g.tipo==="extra") gastosExtra+=g.cantidad;
-      if(g.pagado) pagado+=g.cantidad; else pendiente+=g.cantidad;
+    var total = price + extra;
+    var ownNeeded = Math.max(0, total - mortgage);
+    var have = num(state.balances.casa) + num(state.balances.banco);
+    var progressMoney = paid + have;
+    var missing = ownNeeded - progressMoney;
+    var pct = ownNeeded > 0 ? Math.max(0, Math.min(100, progressMoney/ownNeeded*100)) : 100;
+    var lent = 0, returned = 0;
+    state.people.forEach(function(p){
+      p.loans.forEach(function(l){ lent += num(l.amount); });
+      p.returns.forEach(function(r){ returned += num(r.amount); });
     });
-    var coste = p.total + p.impuesto + p.notaria + gastosExtra;
-    var objetivo = Math.max(coste - p.hipoteca, 0);
-    var miDinero = S.dinero.casa + S.dinero.banco;
-    var tengo = miDinero + prestado;
-    var conseguido = tengo + pagado;
-    var falta = objetivo - conseguido;
-    return {prestado:prestado, devuelto:devuelto, deuda:prestado-devuelto,
-      gastosExtra:gastosExtra, pagado:pagado, pendiente:pendiente, coste:coste,
-      objetivo:objetivo, miDinero:miDinero, tengo:tengo, conseguido:conseguido,
-      falta:falta, pct: objetivo>0 ? Math.min(conseguido/objetivo*100,100) : 100};
-  }
-
-  var $ = function(id){ return document.getElementById(id); };
-
-  function marcarSucio(){
-    sucio = true;
-    var el=$("estadoGuardado");
-    el.textContent="Cambios sin guardar: descarga tus datos";
-    el.className="pill";
-  }
-
-  function renderResumen(){
-    var c=calc(), p=S.precios;
-    if(c.falta>0){
-      $("faltaLabel").textContent="Te falta juntar";
-      $("falta").textContent=fmt(c.falta);
-    }else{
-      $("faltaLabel").textContent="Objetivo conseguido. Te sobran";
-      $("falta").textContent=fmt(-c.falta);
-    }
-    $("barra").style.width=c.pct+"%";
-    $("barraWrap").setAttribute("aria-valuenow",Math.round(c.pct));
-    $("pct").textContent=Math.round(c.pct)+"% del objetivo";
-    $("objetivo").textContent=fmt(c.objetivo);
-    $("conseguido").textContent=fmt(c.conseguido);
-    $("tengo").textContent=fmt(c.tengo);
-    $("pagado").textContent=fmt(c.pagado);
-    var filas=[
-      ["Precio total de la casa", p.total],
-      ["En escritura", p.escritura],
-      ["Fuera de escritura", p.fuera],
-      ["Impuesto de compra", p.impuesto],
-      ["Notario y registro", p.notaria]
-    ];
-    if(c.gastosExtra>0) filas.push(["Gastos nuevos", c.gastosExtra]);
-    filas.push(["Coste total", c.coste]);
-    filas.push(["Hipoteca del banco", -p.hipoteca]);
-    filas.push(["Necesitas en mano", c.objetivo]);
-    $("desglose").innerHTML=filas.map(function(f){
-      return "<li><span>"+esc(f[0])+"</span><b>"+(f[1]<0?"− ":"")+fmt(Math.abs(f[1]))+"</b></li>";
-    }).join("");
-    var max80 = p.escritura*0.8;
-    var aviso=$("avisoHipoteca");
-    if(p.hipoteca>max80 && p.escritura>0){
-      aviso.hidden=false;
-      aviso.innerHTML="<b>Ojo con la hipoteca</b>El banco te da "+fmt(p.hipoteca)+
-        ", pero normalmente presta como máximo el 80% de la escritura: "+fmt(max80)+
-        ". Confírmalo con el banco antes de firmar las arras.";
-    }else{ aviso.hidden=true; }
-    $("miDineroTotal").textContent=fmt(c.miDinero);
-    $("deudaTotal").textContent=fmt(Math.max(c.deuda,0));
-    $("pendienteTotal").textContent=fmt(c.pendiente);
-  }
-
-  function renderPersonas(){
-    var cont=$("personas");
-    $("personasVacio").style.display=S.personas.length?"none":"block";
-    cont.innerHTML=S.personas.map(function(per){
-      var dev=per.devoluciones.reduce(function(a,d){return a+d.cantidad;},0);
-      var falta=Math.max(per.prestado-dev,0);
-      var hist=per.devoluciones.map(function(d){
-        return "<li><span>"+esc(fechaBonita(d.fecha))+(d.nota?" · "+esc(d.nota):"")+
-          "</span><span><b>"+fmt(d.cantidad)+"</b> "+
-          "<button type='button' class='btn-borrar' data-borrar-dev='"+per.id+":"+d.id+
-          "' aria-label='Borrar esta devolución'>Borrar</button></span></li>";
-      }).join("");
-      return "<div class='item'>"+
-        "<div class='item-top'><span class='item-nombre'>"+esc(per.nombre)+"</span>"+
-        "<button type='button' class='btn-borrar' data-borrar-persona='"+per.id+"'>Borrar</button></div>"+
-        "<div class='mini'>"+
-          "<div><div class='k'>Te presta</div><div class='v'>"+fmt(per.prestado)+"</div></div>"+
-          "<div><div class='k'>Devuelto</div><div class='v ok'>"+fmt(dev)+"</div></div>"+
-          "<div><div class='k'>Falta devolver</div><div class='v "+(falta>0?"deuda":"ok")+"'>"+fmt(falta)+"</div></div>"+
-        "</div>"+
-        (hist?"<ul class='hist'>"+hist+"</ul>":"")+
-        "<label for='dev-"+per.id+"'>Dinero que le devuelves (€)</label>"+
-        "<input id='dev-"+per.id+"' type='number' inputmode='decimal' min='0' step='any' placeholder='0'>"+
-        "<div class='fila'>"+
-          "<div><label for='devf-"+per.id+"'>Fecha</label>"+
-          "<input id='devf-"+per.id+"' type='date' value='"+hoy()+"'></div>"+
-          "<div><label for='devn-"+per.id+"'>Nota (si quieres)</label>"+
-          "<input id='devn-"+per.id+"' type='text' placeholder='Ej.: primer pago'></div>"+
-        "</div>"+
-        "<button type='button' class='btn' data-add-dev='"+per.id+"'>Añadir devolución</button>"+
-      "</div>";
-    }).join("");
-  }
-
-  function renderGastos(){
-    var cont=$("gastos");
-    $("gastosVacio").style.display=S.gastos.length?"none":"block";
-    cont.innerHTML=S.gastos.map(function(g){
-      return "<div class='item'>"+
-        "<div class='item-top'><span class='item-nombre'>"+esc(g.nombre)+"</span>"+
-        "<span class='item-cant'>"+fmt(g.cantidad)+"</span></div>"+
-        "<div class='acciones'>"+
-          "<span class='estado "+(g.pagado?"pagado":"pendiente")+"'>"+
-            (g.pagado?"Pagado":"Pendiente")+"</span>"+
-          "<button type='button' class='btn-suave' data-toggle-gasto='"+g.id+"'>"+
-            (g.pagado?"Marcar pendiente":"Marcar pagado")+"</button>"+
-          "<button type='button' class='btn-borrar' data-borrar-gasto='"+g.id+"'>Borrar</button>"+
-        "</div></div>";
-    }).join("");
-  }
-
-  function renderInputs(){
-    $("pTotal").value=S.precios.total;
-    $("pFuera").value=S.precios.fuera;
-    $("pEscritura").value=S.precios.escritura;
-    $("pHipoteca").value=S.precios.hipoteca;
-    $("pImpuesto").value=S.precios.impuesto;
-    $("pNotaria").value=S.precios.notaria;
-    $("dineroCasa").value=S.dinero.casa||"";
-    $("dineroBanco").value=S.dinero.banco||"";
-  }
-  function renderTodo(){ renderResumen(); renderPersonas(); renderGastos(); }
-
-  /* Precios */
-  function precioCambiado(campo){
-    var p=S.precios;
-    if(campo==="total"){ p.total=num($("pTotal").value); p.escritura=Math.max(p.total-p.fuera,0); }
-    if(campo==="fuera"){ p.fuera=num($("pFuera").value); p.escritura=Math.max(p.total-p.fuera,0); }
-    if(campo==="escritura"){ p.escritura=num($("pEscritura").value); p.fuera=Math.max(p.total-p.escritura,0); }
-    if(campo==="hipoteca") p.hipoteca=num($("pHipoteca").value);
-    if(campo==="impuesto"){ p.impuesto=num($("pImpuesto").value); p.impuestoManual=true; }
-    if(campo==="notaria") p.notaria=num($("pNotaria").value);
-    if(!p.impuestoManual) p.impuesto=Math.round(p.escritura*0.10);
-    /* Actualiza los campos que se han calculado solos, sin tocar el que escribes */
-    if(campo!=="escritura") $("pEscritura").value=p.escritura;
-    if(campo!=="fuera") $("pFuera").value=p.fuera;
-    if(campo!=="impuesto") $("pImpuesto").value=p.impuesto;
-    marcarSucio(); renderResumen();
-  }
-  [["pTotal","total"],["pFuera","fuera"],["pEscritura","escritura"],
-   ["pHipoteca","hipoteca"],["pImpuesto","impuesto"],["pNotaria","notaria"]
-  ].forEach(function(par){
-    $(par[0]).addEventListener("input",function(){ precioCambiado(par[1]); });
-  });
-
-  /* Mi dinero */
-  $("dineroCasa").addEventListener("input",function(){
-    S.dinero.casa=num(this.value); marcarSucio(); renderResumen(); });
-  $("dineroBanco").addEventListener("input",function(){
-    S.dinero.banco=num(this.value); marcarSucio(); renderResumen(); });
-
-  /* Personas */
-  $("btnPersona").addEventListener("click",function(){
-    var nombre=$("nuevaPersonaNombre").value.trim();
-    var cantidad=num($("nuevaPersonaCantidad").value);
-    if(!nombre){ $("nuevaPersonaNombre").focus(); return; }
-    S.personas.push({id:uid(),nombre:nombre,prestado:cantidad,devoluciones:[]});
-    $("nuevaPersonaNombre").value=""; $("nuevaPersonaCantidad").value="";
-    marcarSucio(); renderTodo();
-  });
-
-  /* Gastos */
-  $("btnGasto").addEventListener("click",function(){
-    var nombre=$("nuevoGastoNombre").value.trim();
-    var cantidad=num($("nuevoGastoCantidad").value);
-    if(!nombre){ $("nuevoGastoNombre").focus(); return; }
-    S.gastos.push({id:uid(),nombre:nombre,cantidad:cantidad,
-      tipo:$("nuevoGastoTipo").value,pagado:false});
-    $("nuevoGastoNombre").value=""; $("nuevoGastoCantidad").value="";
-    marcarSucio(); renderTodo();
-  });
-
-  /* Botones dentro de las listas */
-  document.addEventListener("click",function(e){
-    var t=e.target;
-    if(t.hasAttribute("data-add-dev")){
-      var pid=t.getAttribute("data-add-dev");
-      var per=S.personas.filter(function(x){return x.id===pid;})[0];
-      if(!per) return;
-      var cant=num($("dev-"+pid).value);
-      if(cant<=0){ $("dev-"+pid).focus(); return; }
-      per.devoluciones.push({id:uid(),cantidad:cant,
-        fecha:$("devf-"+pid).value||hoy(), nota:$("devn-"+pid).value.trim()});
-      marcarSucio(); renderTodo();
-    }
-    if(t.hasAttribute("data-borrar-dev")){
-      var partes=t.getAttribute("data-borrar-dev").split(":");
-      var p2=S.personas.filter(function(x){return x.id===partes[0];})[0];
-      if(p2) p2.devoluciones=p2.devoluciones.filter(function(d){return d.id!==partes[1];});
-      marcarSucio(); renderTodo();
-    }
-    if(t.hasAttribute("data-borrar-persona")){
-      S.personas=S.personas.filter(function(x){return x.id!==t.getAttribute("data-borrar-persona");});
-      marcarSucio(); renderTodo();
-    }
-    if(t.hasAttribute("data-toggle-gasto")){
-      var g=S.gastos.filter(function(x){return x.id===t.getAttribute("data-toggle-gasto");})[0];
-      if(g) g.pagado=!g.pagado;
-      marcarSucio(); renderTodo();
-    }
-    if(t.hasAttribute("data-borrar-gasto")){
-      S.gastos=S.gastos.filter(function(x){return x.id!==t.getAttribute("data-borrar-gasto");});
-      marcarSucio(); renderTodo();
-    }
-  });
-
-  /* Guardar / abrir archivo */
-  $("btnDescargar").addEventListener("click",function(){
-    var blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
-    var a=document.createElement("a");
-    a.href=URL.createObjectURL(blob);
-    a.download="compra-de-casa-datos.json";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
-    sucio=false;
-    var el=$("estadoGuardado");
-    el.textContent="Datos descargados"; el.className="pill ok";
-  });
-  $("archivoDatos").addEventListener("change",function(){
-    var f=this.files && this.files[0];
-    if(!f) return;
-    var lector=new FileReader();
-    lector.onload=function(){
-      try{
-        var datos=JSON.parse(lector.result);
-        if(!datos || !datos.precios || !datos.dinero) throw new Error("mal");
-        S=datos;
-        S.personas=S.personas||[]; S.gastos=S.gastos||[];
-        sucio=false;
-        var el=$("estadoGuardado");
-        el.textContent="Datos abiertos"; el.className="pill ok";
-        renderInputs(); renderTodo();
-      }catch(err){
-        var el2=$("estadoGuardado");
-        el2.textContent="Ese archivo no es de esta app"; el2.className="pill";
-      }
+    return {
+      price:price, mortgage:mortgage, extra:extra, total:total, ownNeeded:ownNeeded,
+      paid:paid, pending:pending, have:have, missing:missing, pct:pct,
+      restPrice:Math.max(0, price - priceExpenses), toPayTotal:Math.max(0, total - paid),
+      lent:lent, returned:returned, owe:Math.max(0, lent - returned)
     };
-    lector.readAsText(f);
-    this.value="";
-  });
+  }
+  function personTotals(p){
+    var lent = 0, returned = 0;
+    p.loans.forEach(function(l){ lent += num(l.amount); });
+    p.returns.forEach(function(r){ returned += num(r.amount); });
+    return { lent:lent, returned:returned, owe:Math.max(0,lent-returned), pct:lent>0?Math.min(100,returned/lent*100):0 };
+  }
 
-  $("btnCopiar").addEventListener("click",function(){
-    var c=calc(), p=S.precios;
-    var lineas=[
-      "Compra de casa",
-      "Precio total: "+fmt(p.total)+" (escritura "+fmt(p.escritura)+", fuera "+fmt(p.fuera)+")",
-      "Impuesto: "+fmt(p.impuesto)+" · Notario: "+fmt(p.notaria),
-      "Hipoteca: "+fmt(p.hipoteca),
-      "Objetivo en mano: "+fmt(c.objetivo),
-      "Tengo hoy: "+fmt(c.tengo)+" (casa "+fmt(S.dinero.casa)+", banco "+
-        fmt(S.dinero.banco)+", prestado "+fmt(c.prestado)+")",
-      "Ya pagado: "+fmt(c.pagado),
-      c.falta>0 ? "Me falta juntar: "+fmt(c.falta) : "Objetivo conseguido, sobran "+fmt(-c.falta),
-      "Me falta devolver a la gente: "+fmt(Math.max(c.deuda,0))
-    ];
-    S.personas.forEach(function(per){
-      var dev=per.devoluciones.reduce(function(a,d){return a+d.cantidad;},0);
-      lineas.push("- "+per.nombre+": prestó "+fmt(per.prestado)+
-        ", devuelto "+fmt(dev)+", falta "+fmt(Math.max(per.prestado-dev,0)));
+  function row(k, v, total){
+    return '<div class="row'+(total?" total":"")+'"><span class="rk">'+esc(k)+'</span><span class="rv">'+v+'</span></div>';
+  }
+  function statCard(k, v, d, cls){
+    return '<div class="card stat '+(cls||"")+'"><div class="k">'+esc(k)+'</div><div class="v">'+v+'</div><div class="d">'+esc(d)+'</div></div>';
+  }
+
+  function renderMonthly(){
+    var now = new Date();
+    var months = [];
+    for (var i=5; i>=0; i--){
+      var d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+      var key = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+      var lbl = d.toLocaleDateString("es-ES",{month:"short"}).replace(".","");
+      months.push({ key:key, lbl:lbl, inAmt:0, outAmt:0 });
+    }
+    var map = {}; months.forEach(function(m){ map[m.key]=m; });
+    var totalIn = 0, totalOut = 0;
+    state.movements.forEach(function(mv){
+      var k = String(mv.date||"").slice(0,7);
+      if (!map[k]) return;
+      if (num(mv.amount)>=0){ map[k].inAmt += num(mv.amount); totalIn += num(mv.amount); }
+      else { map[k].outAmt += Math.abs(num(mv.amount)); totalOut += Math.abs(num(mv.amount)); }
     });
-    var texto=lineas.join("\n");
-    function listo(){ $("copiadoNota").hidden=false; }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(texto).then(listo,listo);
-    }else{
-      var ta=document.createElement("textarea");
-      ta.value=texto; document.body.appendChild(ta); ta.select();
-      try{ document.execCommand("copy"); }catch(e){}
-      ta.remove(); listo();
-    }
-  });
+    var maxVal = 1;
+    months.forEach(function(m){ maxVal = Math.max(maxVal, m.inAmt, m.outAmt); });
+    var hasAny = totalIn>0 || totalOut>0;
 
-  var reiniciarArmado=false;
-  $("btnReiniciar").addEventListener("click",function(){
-    if(!reiniciarArmado){
-      reiniciarArmado=true;
-      this.textContent="Seguro: borrar todo y empezar de cero";
-      return;
+    $("#monthlyChart").innerHTML =
+      '<div class="monthly-chart">' +
+      months.map(function(m){
+        var hIn = Math.max(4, Math.round(m.inAmt/maxVal*100));
+        var hOut = Math.max(4, Math.round(m.outAmt/maxVal*100));
+        return '<div class="m-col">' +
+          '<div class="m-bars">' +
+            '<div class="m-bar in" style="height:'+hIn+'%" title="'+esc(m.lbl)+' · Entradas: '+esc(money(m.inAmt))+'"></div>' +
+            '<div class="m-bar out" style="height:'+hOut+'%" title="'+esc(m.lbl)+' · Salidas: '+esc(money(m.outAmt))+'"></div>' +
+          '</div>' +
+          '<div class="m-lbl">'+esc(m.lbl)+'</div>' +
+        '</div>';
+      }).join("") +
+      '</div>' +
+      '<div class="m-legend">' +
+        '<span><i class="dot" style="background:var(--green)"></i>Entradas ('+mSpan(totalIn)+')</span>' +
+        '<span><i class="dot" style="background:var(--gold-dark)"></i>Salidas ('+mSpan(totalOut)+')</span>' +
+      '</div>' +
+      (hasAny ? '' : '<p class="meta" style="text-align:center;margin:8px 0 0">Registra movimientos para ver las barras de evolución de cada mes.</p>');
+  }
+
+  function renderSim(){
+    var amtEl = $("#simAmount"), yrsEl = $("#simYears"), rateEl = $("#simRate");
+    if (!amtEl) return;
+    if (document.activeElement !== amtEl && amtEl.value === "") amtEl.value = state.goal.mortgage || 0;
+    if (document.activeElement !== yrsEl && yrsEl.value === "") yrsEl.value = (state.sim && state.sim.years) || 30;
+    if (document.activeElement !== rateEl && rateEl.value === "") rateEl.value = (state.sim && state.sim.rate != null) ? state.sim.rate : 2.8;
+
+    var P = Math.max(0, num(amtEl.value));
+    var n = Math.max(1, Math.min(40, num(yrsEl.value))) * 12;
+    var r = Math.max(0, num(rateEl.value)) / 100 / 12;
+    var cuota = r === 0 ? P / n : P * (r * Math.pow(1+r, n)) / (Math.pow(1+r, n) - 1);
+    var totalPaid = cuota * n;
+    var totalInterest = Math.max(0, totalPaid - P);
+
+    $("#simResult").innerHTML =
+      '<div><div class="meta" style="margin:0">Cuota mensual estimada</div><div class="big-cuota">'+mSpan(cuota)+' / mes</div></div>' +
+      '<div style="text-align:right"><div class="meta" style="margin:0">Intereses totales: <b>'+mSpan(totalInterest)+'</b></div>' +
+      '<div class="meta" style="margin:2px 0 0">Total a devolver: <b>'+mSpan(totalPaid)+'</b></div></div>';
+  }
+
+  function renderMovements(){
+    var q = ($("#mvSearch").value || "").trim().toLowerCase();
+    var pFilter = $("#mvPlace").value;
+    var tFilter = $("#mvType").value;
+
+    var filtered = state.movements.filter(function(m){
+      if (pFilter !== "all" && m.place !== pFilter) return false;
+      if (tFilter === "in" && num(m.amount) < 0) return false;
+      if (tFilter === "out" && num(m.amount) >= 0) return false;
+      if (q && String(m.label||"").toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+
+    $("#movementList").innerHTML = filtered.length===0
+      ? '<p class="meta" style="margin:8px 0 0">No hay movimientos que coincidan con el filtro.</p>'
+      : '<div class="movements">'+filtered.slice(0,80).map(function(m){
+          var cls = num(m.amount)>=0 ? "pos" : "neg";
+          var sign = num(m.amount)>=0 ? "+" : "−";
+          var when = (m.date ? fmtDate(m.date) : "") + (m.time ? " · " + m.time : "");
+          return '<div class="movement"><div><div><b>'+esc(m.label)+'</b></div>' +
+            '<div class="meta">'+esc(placeName(m.place))+(when?" · "+esc(when):"")+'</div></div>' +
+            '<div class="m-right"><div class="m-amt '+cls+'">'+sign+" "+mSpan(Math.abs(num(m.amount)))+'</div>' +
+            '<button type="button" class="btn danger icon-only" data-action="delete-mv" data-id="'+m.id+'" title="Borrar movimiento" aria-label="Borrar movimiento">×</button></div></div>';
+        }).join("")+'</div>';
+  }
+
+  function renderProfile(){
+    var p = state.profile;
+    var initials = (p.name||"TP").trim().split(/\s+/).slice(0,2).map(function(w){ return w[0]; }).join("").toUpperCase() || "TP";
+    $("#profileAvatar").innerHTML = p.photo ? '<img src="'+p.photo+'" alt="Foto de perfil">' : esc(initials);
+    $("#profileDisplayName").textContent = p.name || "Titular del Plan";
+    $("#profileDisplayMeta").textContent = (p.city || "Ciudad sin indicar") + (p.email ? " · " + p.email : "");
+    $("#profileRows").innerHTML =
+      row("Nombre completo", esc(p.name || "Sin indicar")) +
+      row("Correo electrónico", esc(p.email || "Sin indicar")) +
+      row("Teléfono", esc(p.phone || "Sin indicar")) +
+      row("Ciudad", esc(p.city || "Sin indicar")) +
+      row("DNI / Documento", esc(p.dni || "Sin indicar"));
+    $("#currencySelect").value = state.settings.currency || "EUR";
+    $("#darkToggle").checked = !!state.settings.dark;
+    $("#privacyToggle").checked = !!state.settings.privacy;
+    $("#secondsToggle").checked = state.settings.showSeconds !== false;
+    $("#appMain").classList.toggle("privacy-blur", !!state.settings.privacy);
+    $("#lastBackupMeta").textContent = state.lastBackup
+      ? "Última copia exportada: " + state.lastBackup + ". Guardado automático local activo."
+      : "Tus datos se guardan automáticamente en este navegador. Aún no has exportado una copia JSON.";
+  }
+
+  function render(){
+    var c = calc();
+    var heroLabel = c.missing>0 ? "Te falta reunir" : c.missing<0 ? "Objetivo conseguido" : "Objetivo cubierto";
+    var heroBig = c.missing>0 ? mSpan(c.missing) : c.missing<0 ? mSpan(-c.missing)+" de sobra" : mSpan(0);
+    var heroNote = c.missing>0
+      ? "Capital propio necesario sin contar la hipoteca de " + money(c.mortgage) + "."
+      : "Ya tienes cubierto el capital necesario para la operación.";
+
+    $("#heroCard").innerHTML =
+      '<div class="hero-badge">★ Patrimonio Inmobiliario</div>' +
+      '<div class="label">'+esc(heroLabel)+'</div>' +
+      '<div class="big">'+heroBig+'</div>' +
+      '<p class="note">'+esc(heroNote)+'</p>' +
+      '<div class="bar" role="progressbar" aria-valuenow="'+Math.round(c.pct)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+c.pct+'%"></i></div>' +
+      '<div class="bar-row"><span>'+Math.round(c.pct)+'% completado</span><span>'+mSpan(c.paid+c.have)+' de '+mSpan(c.ownNeeded)+'</span></div>';
+
+    $("#summaryStats").innerHTML =
+      statCard("Tienes ahora", mSpan(c.have), "Casa "+money(state.balances.casa)+" · Banco "+money(state.balances.banco), "green-accent") +
+      statCard("Ya pagado", mSpan(c.paid), "Arras y gastos abonados", "blue-accent") +
+      statCard("Debes en total", mSpan(c.owe), c.lent>0?"Prestado "+money(c.lent)+" · Devuelto "+money(c.returned):"Sin préstamos activos", "gold-accent");
+
+    /* Gráficas */
+    var casa = Math.max(0,num(state.balances.casa)), banco = Math.max(0,num(state.balances.banco));
+    var totalCash = casa + banco;
+    var casaPct = totalCash>0 ? casa/totalCash*100 : 50;
+    $("#moneyDonut").innerHTML =
+      '<div class="donut" style="background:conic-gradient(var(--green) 0 '+casaPct+'%, var(--blue) '+casaPct+'% 100%)">' +
+        '<div class="donut-center"><b>'+mSpan(totalCash)+'</b><span>Disponible</span></div></div>' +
+      '<div class="legend">' +
+        '<div class="legend-row"><span class="legend-name"><i class="dot" style="background:var(--green)"></i>En casa</span><b>'+mSpan(casa)+'</b></div>' +
+        '<div class="legend-row"><span class="legend-name"><i class="dot" style="background:var(--blue)"></i>En banco</span><b>'+mSpan(banco)+'</b></div>' +
+        '<div class="meta">'+(totalCash?Math.round(casaPct)+'% casa · '+Math.round(100-casaPct)+'% banco':'Añade tus saldos para ver el reparto.')+'</div>' +
+      '</div>';
+
+    $("#goalVisual").innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:baseline"><strong style="font-size:30px;letter-spacing:-.04em;color:var(--green-mid)">'+Math.round(c.pct)+'%</strong><span class="meta">Objetivo propio</span></div>' +
+      '<div class="mini-bar" style="height:12px"><i style="width:'+c.pct+'%;background:linear-gradient(90deg,var(--green),var(--gold))"></i></div>' +
+      '<div class="rows">'+row("Reunido",mSpan(c.paid+c.have))+row("Meta propia",mSpan(c.ownNeeded))+row("Te falta",mSpan(Math.max(0,c.missing)),true)+'</div>';
+
+    var expTotal = c.paid + c.pending;
+    var paidPct = expTotal>0 ? c.paid/expTotal*100 : 0;
+    $("#expenseVisual").innerHTML =
+      '<div class="chart-bars">' +
+        '<div class="chart-line"><span>Pagado</span><div class="chart-track"><div class="chart-fill" style="width:'+paidPct+'%;background:linear-gradient(90deg,var(--green),var(--green-mid))"></div></div><b class="chart-value">'+mSpan(c.paid)+'</b></div>' +
+        '<div class="chart-line"><span>Pendiente</span><div class="chart-track"><div class="chart-fill" style="width:'+(100-paidPct)+'%;background:linear-gradient(90deg,var(--gold-dark),var(--gold))"></div></div><b class="chart-value">'+mSpan(c.pending)+'</b></div>' +
+      '</div><p class="meta" style="margin:12px 0 0"><b>'+Math.round(paidPct)+'%</b> de los gastos registrados ya está pagado.</p>';
+
+    var debtPct = c.lent>0 ? Math.min(100,c.returned/c.lent*100) : 0;
+    $("#debtVisual").innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:baseline"><strong style="font-size:30px;letter-spacing:-.04em;color:var(--blue)">'+Math.round(debtPct)+'%</strong><span class="meta">Devuelto</span></div>' +
+      '<div class="mini-bar" style="height:12px"><i style="width:'+debtPct+'%;background:linear-gradient(90deg,var(--blue),#5A94CE)"></i></div>' +
+      '<div class="rows">'+row("Te prestaron",mSpan(c.lent))+row("Has devuelto",mSpan(c.returned))+row("Pendiente",mSpan(c.owe),true)+'</div>';
+
+    renderMonthly();
+    renderSim();
+
+    $("#breakdown").innerHTML =
+      row("Precio de la casa", mSpan(c.price)) +
+      row("Gastos extra (impuestos, notaría…)", mSpan(c.extra)) +
+      row("Total de la compra", mSpan(c.total), true) +
+      row("Hipoteca del banco", "− " + mSpan(c.mortgage)) +
+      row("Capital propio necesario", mSpan(c.ownNeeded), true) +
+      row("Ya pagado", "− " + mSpan(c.paid)) +
+      row("Disponible ahora (casa + banco)", "− " + mSpan(c.have)) +
+      row(c.missing>=0?"Te falta reunir":"Te sobra", mSpan(Math.abs(c.missing)), true) +
+      row("Resto del precio en escritura", mSpan(c.restPrice)) +
+      row("Falta por pagar en total", mSpan(c.toPayTotal));
+
+    var upcoming = state.expenses.filter(function(e){ return e.status!=="paid"; })
+      .sort(function(a,b){ return String(a.date||"9999").localeCompare(String(b.date||"9999")); }).slice(0,4);
+    $("#nextPayments").innerHTML = upcoming.length===0
+      ? '<div class="card empty"><b>Sin pagos pendientes</b>Todos los gastos están abonados.</div>'
+      : upcoming.map(function(e){ return expenseCard(e, true); }).join("");
+
+    /* Dinero */
+    $("#balanceCards").innerHTML = ["casa","banco"].map(function(place){
+      var title = place==="casa" ? "En casa" : "En el banco";
+      var desc = place==="casa" ? "Efectivo disponible" : "Cuenta bancaria";
+      return '<div class="card stat '+(place==="casa"?"green-accent":"blue-accent")+'"><div class="k">'+title+'</div>' +
+        '<div class="v">'+mSpan(state.balances[place])+'</div><div class="d">'+desc+'</div>' +
+        '<div class="actions"><button type="button" class="btn primary small" data-action="balance" data-place="'+place+'">Añadir / quitar</button></div></div>';
+    }).join("");
+    $("#balanceTotal").innerHTML =
+      row("En casa", mSpan(state.balances.casa)) +
+      row("En el banco", mSpan(state.balances.banco)) +
+      row("Total disponible", mSpan(c.have), true);
+    renderMovements();
+
+    /* Deudas */
+    $("#peopleStats").innerHTML =
+      statCard("Total prestado", mSpan(c.lent), state.people.length+(state.people.length===1?" persona":" personas"), "blue-accent") +
+      statCard("Falta por devolver", mSpan(c.owe), "Devuelto: "+money(c.returned), "gold-accent");
+    $("#peopleList").innerHTML = state.people.length===0
+      ? '<div class="card empty"><b>Sin deudas registradas</b>Pulsa «Añadir préstamo» para empezar.</div>'
+      : state.people.map(personCard).join("");
+
+    /* Gastos */
+    var paidCount = state.expenses.filter(function(e){ return e.status==="paid"; }).length;
+    $("#expensesSub").textContent = "Pendiente: "+money(c.pending)+" · Pagado: "+money(c.paid)+" ("+paidCount+" de "+state.expenses.length+")";
+    var list = state.expenses.filter(function(e){
+      if (expenseFilter==="paid") return e.status==="paid";
+      if (expenseFilter==="pending") return e.status!=="paid";
+      return true;
+    }).sort(function(a,b){
+      if ((a.status==="paid")!==(b.status==="paid")) return a.status==="paid"?1:-1;
+      return String(a.date||"9999").localeCompare(String(b.date||"9999"));
+    });
+    $("#expenseList").innerHTML =
+      '<div class="card"><div class="item-head"><div><h3>Resto del precio en la escritura</h3>' +
+      '<div class="meta">Se abona con la hipoteca y tu capital propio.</div></div>' +
+      '<div class="amount">'+mSpan(c.restPrice)+'</div></div></div>' +
+      (list.length===0 ? '<div class="card empty"><b>Nada aquí</b>No hay gastos en este filtro.</div>' : list.map(function(e){ return expenseCard(e,false); }).join(""));
+
+    renderProfile();
+  }
+
+  function personCard(p){
+    var t = personTotals(p);
+    var done = t.owe<=0 && t.lent>0;
+    var txns = [];
+    p.loans.forEach(function(l){ txns.push({kind:"loan", amount:l.amount, date:l.date, note:l.note, place:l.place}); });
+    p.returns.forEach(function(r){ txns.push({kind:"return", amount:r.amount, date:r.date, note:r.note, place:r.place}); });
+    txns.sort(function(a,b){ return String(b.date||"").localeCompare(String(a.date||"")); });
+    return '<article class="card">' +
+      '<div class="item-head"><div><h3>'+esc(p.name)+'</h3>' +
+      '<div class="meta">Te prestó '+mSpan(t.lent)+' · Devuelto '+mSpan(t.returned)+'</div></div>' +
+      '<div style="text-align:right"><div class="amount">'+mSpan(t.owe)+'</div>' +
+      (done?'<span class="pill done">Saldado</span>':'<span class="pill debt">Pendiente</span>')+'</div></div>' +
+      '<div class="mini-bar"><i style="width:'+t.pct+'%;background:linear-gradient(90deg,var(--blue),#5A94CE)"></i></div>' +
+      '<div class="meta">'+Math.round(t.pct)+'% devuelto</div>' +
+      '<div class="actions">' +
+        '<button type="button" class="btn primary small" data-action="add-return" data-id="'+p.id+'"'+(done?" disabled":"")+'>Devolver dinero</button>' +
+        '<button type="button" class="btn small" data-action="add-loan-more" data-id="'+p.id+'">Me presta más</button>' +
+      '</div>' +
+      '<details><summary>Ver movimientos y opciones</summary>' +
+        (txns.length?'<div class="movements">'+txns.map(function(tx){
+          var isLoan = tx.kind==="loan";
+          return '<div class="movement"><div><div>'+(isLoan?"Te prestó":"Le devolviste")+(tx.note?" · "+esc(tx.note):"")+'</div>' +
+            '<div class="meta">'+esc(fmtDate(tx.date))+(tx.place&&tx.place!=="none"?" · "+esc(placeName(tx.place)):"")+'</div></div>' +
+            '<div class="m-amt '+(isLoan?"pos":"neg")+'">'+mSpan(tx.amount)+'</div></div>';
+        }).join("")+'</div>':'<p class="meta">Sin movimientos.</p>') +
+        '<div class="actions">' +
+          '<button type="button" class="btn small" data-action="rename-person" data-id="'+p.id+'">Cambiar nombre</button>' +
+          '<button type="button" class="btn danger small" data-action="delete-person" data-id="'+p.id+'">Borrar persona</button>' +
+        '</div></details></article>';
+  }
+
+  function expenseCard(e, compact){
+    var paid = e.status==="paid";
+    var cat = e.category==="extra" ? "Gasto extra" : "Parte del precio";
+    return '<article class="card">' +
+      '<div class="item-head"><div><h3>'+esc(e.name)+'</h3>' +
+      '<div class="meta">'+cat+(e.date?" · "+esc(fmtDate(e.date)):"")+(e.note?"<br>"+esc(e.note):"")+'</div></div>' +
+      '<div style="text-align:right"><div class="amount">'+mSpan(e.amount)+'</div>' +
+      '<span class="pill '+(paid?"paid":"pending")+'">'+(paid?"Pagado":"Pendiente")+'</span></div></div>' +
+      (compact?'':'<div class="actions">' +
+        (paid
+          ? '<button type="button" class="btn small" data-action="unpay-expense" data-id="'+e.id+'">Marcar pendiente</button>'
+          : '<button type="button" class="btn primary small" data-action="pay-expense" data-id="'+e.id+'">Marcar pagado</button>') +
+        '<button type="button" class="btn small" data-action="edit-expense" data-id="'+e.id+'">Editar</button>' +
+        '<button type="button" class="btn danger small" data-action="delete-expense" data-id="'+e.id+'">Borrar</button></div>') +
+      '</article>';
+  }
+
+  /* Modal helpers */
+  function openSheet(html){
+    $("#sheet").innerHTML = html; $("#overlay").classList.add("show");
+    var first = $("#sheet input, #sheet select, #sheet button.btn");
+    if (first) setTimeout(function(){ first.focus(); }, 30);
+  }
+  function closeSheet(){ $("#overlay").classList.remove("show"); $("#sheet").innerHTML=""; confirmCallback=null; }
+  $("#overlay").addEventListener("click", function(ev){ if (ev.target===this) closeSheet(); });
+  document.addEventListener("keydown", function(ev){ if (ev.key==="Escape") closeSheet(); });
+
+  function sheetHead(title, sub){
+    return '<div class="sheet-head"><div><h2 id="sheetTitle">'+esc(title)+'</h2>' +
+      (sub?'<p class="sub" style="margin:3px 0 0">'+esc(sub)+'</p>':'') +
+      '</div><button type="button" class="close" data-action="close" aria-label="Cerrar">×</button></div>';
+  }
+  function amountField(label, value){
+    return '<div class="field"><label for="f-amount">'+esc(label)+'</label>' +
+      '<input id="f-amount" name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 1.000" value="'+(value!=null?esc(String(value).replace(".",",")):"")+'"></div>';
+  }
+  function dateField(label, value){
+    return '<div class="field"><label for="f-date">'+esc(label)+'</label><input id="f-date" name="date" type="date" value="'+esc(value||todayISO())+'"></div>';
+  }
+  function noteField(value){
+    return '<div class="field"><label for="f-note">Nota (opcional)</label><input id="f-note" name="note" type="text" autocomplete="off" value="'+esc(value||"")+'"></div>';
+  }
+  function placeChoices(name, legend, options, checked){
+    return '<div class="field"><label>'+esc(legend)+'</label><div class="choices">' +
+      options.map(function(o){
+        return '<label><input type="radio" name="'+name+'" value="'+o[0]+'"'+(o[0]===checked?" checked":"")+'> '+esc(o[1])+'</label>';
+      }).join("")+'</div></div>';
+  }
+  function formError(){ return '<div class="form-error" id="formError" role="alert"></div>'; }
+  function showError(msg){ var el=$("#formError"); if (el){ el.textContent=msg; el.classList.add("show"); } }
+  function formData(form){
+    var out = {};
+    $$("input,select,textarea", form).forEach(function(el){
+      if (el.type==="radio" && !el.checked) return;
+      if (el.name) out[el.name] = el.value;
+    });
+    return out;
+  }
+  function validAmount(raw){
+    var n = parseAmount(raw);
+    if (isNaN(n) || n<=0){ showError("Escribe una cantidad mayor que 0."); return null; }
+    return n;
+  }
+  function confirmSheet(title, text, btnLabel, cb){
+    confirmCallback = cb;
+    openSheet(sheetHead(title)+'<p>'+esc(text)+'</p><div class="actions">' +
+      '<button type="button" class="btn" data-action="close">Cancelar</button>' +
+      '<button type="button" class="btn danger" data-action="confirm-yes">'+esc(btnLabel)+'</button></div>');
+  }
+
+  /* Formularios */
+  function editProfile(){
+    var p = state.profile;
+    openSheet(sheetHead("Editar perfil", "Actualiza tus datos personales.") +
+      '<form id="profileForm">' +
+      '<div class="field"><label for="p-name">Nombre completo</label><input id="p-name" name="name" type="text" value="'+esc(p.name)+'"></div>' +
+      '<div class="field"><label for="p-email">Correo electrónico</label><input id="p-email" name="email" type="email" value="'+esc(p.email)+'"></div>' +
+      '<div class="field"><label for="p-phone">Teléfono</label><input id="p-phone" name="phone" type="tel" value="'+esc(p.phone)+'"></div>' +
+      '<div class="field"><label for="p-city">Ciudad</label><input id="p-city" name="city" type="text" value="'+esc(p.city)+'"></div>' +
+      '<div class="field"><label for="p-dni">DNI / Documento</label><input id="p-dni" name="dni" type="text" value="'+esc(p.dni)+'"></div>' +
+      formError() +
+      '<div class="actions"><button type="button" class="btn" data-action="close">Cancelar</button>' +
+      '<button type="submit" class="btn primary">Guardar perfil</button></div></form>');
+    $("#profileForm").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var d = formData(this);
+      if (!(d.name||"").trim()){ showError("Escribe tu nombre."); return; }
+      state.profile.name = d.name.trim();
+      state.profile.email = (d.email||"").trim();
+      state.profile.phone = (d.phone||"").trim();
+      state.profile.city = (d.city||"").trim();
+      state.profile.dni = (d.dni||"").trim();
+      markDirty(); render(); closeSheet(); toast("Perfil actualizado.");
+    });
+  }
+
+  function editGoal(){
+    openSheet(sheetHead("Cambiar objetivo", "Precio de la vivienda e hipoteca.") +
+      '<form id="goalForm">' +
+      '<div class="field"><label for="f-price">Precio de la casa</label><input id="f-price" name="price" type="text" inputmode="decimal" value="'+esc(String(state.goal.price).replace(".",","))+'"></div>' +
+      '<div class="field"><label for="f-mortgage">Hipoteca estimada</label><input id="f-mortgage" name="mortgage" type="text" inputmode="decimal" value="'+esc(String(state.goal.mortgage).replace(".",","))+'"></div>' +
+      formError() +
+      '<div class="actions"><button type="button" class="btn" data-action="close">Cancelar</button>' +
+      '<button type="submit" class="btn primary">Guardar</button></div></form>');
+    $("#goalForm").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var d = formData(this);
+      var price = parseAmount(d.price), mortgage = parseAmount(d.mortgage);
+      if (isNaN(price)||price<=0){ showError("Indica un precio válido."); return; }
+      if (isNaN(mortgage)||mortgage<0){ showError("Indica una hipoteca válida."); return; }
+      state.goal = { price:price, mortgage:mortgage };
+      $("#simAmount").value = mortgage;
+      markDirty(); render(); closeSheet(); toast("Objetivo guardado.");
+    });
+  }
+
+  function balanceForm(place){
+    openSheet(sheetHead(place==="casa"?"Dinero en casa":"Dinero en el banco", "Saldo actual: "+money(state.balances[place])) +
+      '<form id="balanceForm">' +
+      placeChoices("mode", "Operación", [["add","Añadir"],["remove","Quitar"],["set","Fijar total"]], "add") +
+      amountField("Cantidad") +
+      '<div class="field"><label for="f-concept">Concepto (opcional)</label><input id="f-concept" name="concept" type="text" placeholder="Ej.: nómina, ahorro…"></div>' +
+      dateField("Fecha") + formError() +
+      '<div class="actions"><button type="button" class="btn" data-action="close">Cancelar</button>' +
+      '<button type="submit" class="btn primary">Guardar</button></div></form>');
+    $("#balanceForm").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var d = formData(this);
+      var amount = parseAmount(d.amount);
+      if (isNaN(amount)||amount<0||(d.mode!=="set"&&amount===0)){ showError("Introduce una cantidad válida."); return; }
+      var concept = (d.concept||"").trim();
+      if (d.mode==="set"){
+        var diff = round2(amount - num(state.balances[place]));
+        state.balances[place] = amount;
+        if (diff!==0) addMovement(concept||("Ajuste "+placeName(place).toLowerCase()), diff, place, d.date);
+      } else {
+        applyBalance(place, d.mode==="add"?amount:-amount, concept||(d.mode==="add"?"Ingreso":"Retirada"), d.date);
+      }
+      markDirty(); render(); closeSheet(); toast("Saldo actualizado.");
+    });
+  }
+
+  function findPerson(id){ for (var i=0;i<state.people.length;i++) if (state.people[i].id===id) return state.people[i]; return null; }
+  function loanForm(person){
+    openSheet(sheetHead(person?person.name+" te presta más":"Añadir préstamo") +
+      '<form id="loanForm">' +
+      (person?'':'<div class="field"><label for="f-name">Nombre de la persona</label><input id="f-name" name="name" type="text" placeholder="Ej.: padre, hermano…"></div>') +
+      amountField("Cantidad prestada") +
+      placeChoices("place", "¿Dónde se guarda?", [["banco","Banco"],["casa","Casa"],["none","Ya contado"]], "banco") +
+      dateField("Fecha") + noteField("") + formError() +
+      '<div class="actions"><button type="button" class="btn" data-action="close">Cancelar</button>' +
+      '<button type="submit" class="btn primary">Guardar</button></div></form>');
+    $("#loanForm").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var d = formData(this), amount = validAmount(d.amount); if (amount==null) return;
+      var p = person;
+      if (!p){
+        var name = (d.name||"").trim();
+        if (!name){ showError("Escribe el nombre."); return; }
+        p = state.people.find(function(x){ return x.name.toLowerCase()===name.toLowerCase(); });
+        if (!p){ p={id:uid(), name:name, loans:[], returns:[]}; state.people.push(p); }
+      }
+      p.loans.push({id:uid(), amount:amount, date:d.date||todayISO(), note:(d.note||"").trim(), place:d.place});
+      if (d.place==="casa"||d.place==="banco") applyBalance(d.place, amount, "Préstamo de "+p.name, d.date);
+      markDirty(); render(); closeSheet(); toast("Préstamo guardado.");
+    });
+  }
+  function returnForm(person){
+    var t = personTotals(person);
+    openSheet(sheetHead("Devolver a "+person.name, "Pendiente: "+money(t.owe)) +
+      '<form id="returnForm">' +
+      amountField("Cantidad a devolver") +
+      placeChoices("place", "¿De dónde sale?", [["banco","Banco"],["casa","Casa"],["none","Ya descontado"]], "banco") +
+      dateField("Fecha") + noteField("") + formError() +
+      '<div class="actions"><button type="button" class="btn" data-action="close">Cancelar</button>' +
+      '<button type="submit" class="btn primary">Guardar devolución</button></div></form>');
+    $("#returnForm").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var d = formData(this), amount = validAmount(d.amount); if (amount==null) return;
+      if (amount > t.owe + 0.001){ showError("Supera el saldo pendiente de "+money(t.owe)+"."); return; }
+      person.returns.push({id:uid(), amount:amount, date:d.date||todayISO(), note:(d.note||"").trim(), place:d.place});
+      if (d.place==="casa"||d.place==="banco") applyBalance(d.place, -amount, "Devolución a "+person.name, d.date);
+      markDirty(); render(); closeSheet(); toast("Devolución registrada.");
+    });
+  }
+  function renamePerson(person){
+    openSheet(sheetHead("Cambiar nombre") +
+      '<form id="renameForm"><div class="field"><label for="f-name">Nombre</label><input id="f-name" name="name" type="text" value="'+esc(person.name)+'"></div>' +
+      formError()+'<div class="actions"><button type="button" class="btn" data-action="close">Cancelar</button>' +
+      '<button type="submit" class="btn primary">Guardar</button></div></form>');
+    $("#renameForm").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var name = (formData(this).name||"").trim();
+      if (!name){ showError("Escribe un nombre."); return; }
+      person.name = name; markDirty(); render(); closeSheet(); toast("Nombre actualizado.");
+    });
+  }
+
+  function findExpense(id){ for (var i=0;i<state.expenses.length;i++) if (state.expenses[i].id===id) return state.expenses[i]; return null; }
+  function expenseForm(expense){
+    var e = expense || { name:"", amount:null, status:"pending", category:"extra", date:todayISO(), note:"" };
+    openSheet(sheetHead(expense?"Editar gasto":"Añadir gasto") +
+      '<form id="expenseForm">' +
+      '<div class="field"><label for="f-name">Concepto</label><input id="f-name" name="name" type="text" value="'+esc(e.name)+'"></div>' +
+      amountField("Cantidad", e.amount) +
+      placeChoices("category", "Tipo", [["extra","Gasto extra"],["price","Parte del precio"]], e.category) +
+      placeChoices("status", "Estado", [["pending","Pendiente"],["paid","Pagado"]], e.status) +
+      dateField("Fecha", e.date||"") + noteField(e.note) + formError() +
+      '<div class="actions"><button type="button" class="btn" data-action="close">Cancelar</button>' +
+      '<button type="submit" class="btn primary">Guardar gasto</button></div></form>');
+    $("#expenseForm").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var d = formData(this), name = (d.name||"").trim();
+      if (!name){ showError("Escribe el concepto."); return; }
+      var amount = validAmount(d.amount); if (amount==null) return;
+      if (expense){
+        expense.name=name; expense.amount=amount; expense.category=d.category;
+        expense.status=d.status; expense.date=d.date||""; expense.note=(d.note||"").trim();
+      } else {
+        state.expenses.push({id:uid(), name:name, amount:amount, category:d.category, status:d.status, date:d.date||"", note:(d.note||"").trim()});
+      }
+      markDirty(); render(); closeSheet(); toast("Gasto guardado.");
+    });
+  }
+  function payExpenseForm(expense, paying){
+    openSheet(sheetHead(paying?"Marcar pagado":"Marcar pendiente", expense.name+" · "+money(expense.amount)) +
+      '<form id="payForm">' +
+      (paying
+        ? placeChoices("place","¿De dónde sale?",[["banco","Banco"],["casa","Casa"],["none","Ya descontado"]],"banco")
+        : placeChoices("place","¿Vuelve el dinero?",[["none","Solo cambiar estado"],["banco","Al banco"],["casa","A casa"]],"none")) +
+      dateField("Fecha") +
+      '<div class="actions"><button type="button" class="btn" data-action="close">Cancelar</button>' +
+      '<button type="submit" class="btn primary">Confirmar</button></div></form>');
+    $("#payForm").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var d = formData(this);
+      expense.status = paying ? "paid" : "pending";
+      if (paying && d.date) expense.date = d.date;
+      if (d.place==="casa"||d.place==="banco"){
+        applyBalance(d.place, paying?-num(expense.amount):num(expense.amount), (paying?"Pago: ":"Devolución gasto: ")+expense.name, d.date);
+      }
+      markDirty(); render(); closeSheet(); toast(paying?"Marcado como pagado.":"Marcado como pendiente.");
+    });
+  }
+
+  /* Archivo y exportaciones */
+  function download(filename, content, type){
+    var blob = new Blob([content], {type:type});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href=url; a.download=filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+  function exportData(){
+    state.lastBackup = fmtDate(todayISO()) + " " + nowTimeStr();
+    download("compra-de-casa-pro-"+todayISO()+".json", JSON.stringify({app:"compra-de-casa-pro", savedAt:new Date().toISOString(), data:state}, null, 2), "application/json");
+    markClean(); renderProfile(); toast("Copia JSON exportada.");
+  }
+  function exportCSV(){
+    var lines = ["Fecha,Hora,Concepto,Lugar,Importe"];
+    state.movements.forEach(function(m){
+      var label = '"' + String(m.label||"").replace(/"/g,'""') + '"';
+      lines.push([m.date||"", m.time||"", label, placeName(m.place), num(m.amount)].join(","));
+    });
+    download("movimientos-casa-"+todayISO()+".csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
+    toast("CSV exportado para Excel.");
+  }
+  function sanitizeState(raw){
+    if (!raw || typeof raw!=="object") return null;
+    var s = initialState();
+    s.lastBackup = String(raw.lastBackup || "");
+    if (raw.profile && typeof raw.profile==="object"){
+      s.profile = {
+        name:String(raw.profile.name||s.profile.name),
+        email:String(raw.profile.email||""),
+        phone:String(raw.profile.phone||""),
+        city:String(raw.profile.city||""),
+        dni:String(raw.profile.dni||""),
+        photo:String(raw.profile.photo||"")
+      };
     }
-    S=estadoInicial(); reiniciarArmado=false;
-    this.textContent="Empezar de cero";
-    marcarSucio(); renderInputs(); renderTodo();
+    if (raw.settings && typeof raw.settings==="object"){
+      s.settings = {
+        currency:["EUR","USD","GBP"].indexOf(raw.settings.currency)>=0 ? raw.settings.currency : "EUR",
+        privacy:!!raw.settings.privacy,
+        showSeconds:raw.settings.showSeconds!==false,
+        dark:!!raw.settings.dark
+      };
+    }
+    if (raw.sim && typeof raw.sim==="object"){
+      s.sim = { years:num(raw.sim.years)||30, rate:num(raw.sim.rate)>=0?num(raw.sim.rate):2.8 };
+    }
+    if (raw.goal) s.goal = { price:num(raw.goal.price)||s.goal.price, mortgage:Math.max(0,num(raw.goal.mortgage)) };
+    if (raw.balances) s.balances = { casa:num(raw.balances.casa), banco:num(raw.balances.banco) };
+    if (Array.isArray(raw.people)){
+      s.people = raw.people.filter(function(p){ return p&&p.name; }).map(function(p){
+        function tx(arr){
+          return Array.isArray(arr)?arr.map(function(t){
+            return {id:String(t.id||uid()), amount:Math.max(0,num(t.amount)), date:String(t.date||""), note:String(t.note||""), place:["casa","banco","none"].indexOf(t.place)>=0?t.place:"none"};
+          }).filter(function(t){ return t.amount>0; }):[];
+        }
+        return {id:String(p.id||uid()), name:String(p.name), loans:tx(p.loans), returns:tx(p.returns)};
+      });
+    }
+    if (Array.isArray(raw.expenses)){
+      s.expenses = raw.expenses.filter(function(e){ return e&&e.name; }).map(function(e){
+        return {id:String(e.id||uid()), name:String(e.name), amount:Math.max(0,num(e.amount)), status:e.status==="paid"?"paid":"pending", category:e.category==="price"?"price":"extra", date:String(e.date||""), note:String(e.note||"")};
+      });
+    }
+    if (Array.isArray(raw.movements)){
+      s.movements = raw.movements.map(function(m){
+        return {id:String(m.id||uid()), label:String(m.label||"Movimiento"), amount:num(m.amount), place:m.place==="casa"?"casa":"banco", date:String(m.date||""), time:String(m.time||"")};
+      });
+    }
+    return s;
+  }
+  function importData(file){
+    var r = new FileReader();
+    r.onload = function(){
+      try{
+        var p = JSON.parse(String(r.result));
+        var clean = sanitizeState(p && p.data ? p.data : p);
+        if (!clean) throw new Error("bad");
+        pendingImport = clean;
+        confirmSheet("Importar copia", "Se reemplazarán los datos actuales en pantalla por los del archivo.", "Sí, importar", function(){
+          state = pendingImport; pendingImport = null; applyTheme(); markClean(); render(); closeSheet(); toast("Datos importados.");
+        });
+      }catch(err){ toast("El archivo no es válido."); }
+    };
+    r.readAsText(file);
+  }
+  function downloadApp(){
+    var clone = document.documentElement.cloneNode(true);
+    var d = clone.querySelector("#dirtyBar"); if (d) d.classList.remove("show");
+    var o = clone.querySelector("#overlay"); if (o) o.classList.remove("show");
+    download("Compra_de_casa_PRO.html", "<!doctype html>\n" + clone.outerHTML, "text/html");
+    toast("App descargada.");
+  }
+
+  function goTab(tab){
+    $$("nav.tabs button").forEach(function(b){ b.setAttribute("aria-selected", b.getAttribute("data-tab")===tab?"true":"false"); });
+    $$(".panel").forEach(function(p){ p.classList.toggle("active", p.id==="panel-"+tab); });
     window.scrollTo(0,0);
+  }
+
+  document.addEventListener("click", function(ev){
+    var tabBtn = ev.target.closest("nav.tabs button[data-tab]");
+    if (tabBtn){ goTab(tabBtn.getAttribute("data-tab")); return; }
+    var goBtn = ev.target.closest("[data-tab-go]");
+    if (goBtn){ goTab(goBtn.getAttribute("data-tab-go")); return; }
+    var filterBtn = ev.target.closest("[data-filter]");
+    if (filterBtn){
+      expenseFilter = filterBtn.getAttribute("data-filter");
+      $$("[data-filter]").forEach(function(b){ b.setAttribute("aria-pressed", b===filterBtn?"true":"false"); });
+      render(); return;
+    }
+    var btn = ev.target.closest("[data-action]");
+    if (!btn) return;
+    var action = btn.getAttribute("data-action"), id = btn.getAttribute("data-id");
+
+    if (action==="close") closeSheet();
+    else if (action==="confirm-yes"){ if (confirmCallback) confirmCallback(); }
+    else if (action==="edit-goal") editGoal();
+    else if (action==="edit-profile") editProfile();
+    else if (action==="pick-photo") $("#photoInput").click();
+    else if (action==="balance") balanceForm(btn.getAttribute("data-place"));
+    else if (action==="delete-mv"){
+      var mv = state.movements.find(function(x){ return x.id===id; });
+      if (mv) confirmSheet("Borrar movimiento", "Se eliminará «"+mv.label+"» del historial (no modifica el saldo actual).", "Sí, borrar", function(){
+        state.movements = state.movements.filter(function(x){ return x.id!==id; });
+        markDirty(); renderMovements(); renderMonthly(); closeSheet(); toast("Movimiento borrado.");
+      });
+    }
+    else if (action==="add-loan") loanForm(null);
+    else if (action==="add-loan-more"){ var p1=findPerson(id); if (p1) loanForm(p1); }
+    else if (action==="add-return"){ var p2=findPerson(id); if (p2) returnForm(p2); }
+    else if (action==="rename-person"){ var p3=findPerson(id); if (p3) renamePerson(p3); }
+    else if (action==="delete-person"){
+      var p4=findPerson(id);
+      if (p4) confirmSheet("Borrar a "+p4.name, "Se eliminará esta persona y su historial de préstamos.", "Sí, borrar", function(){
+        state.people = state.people.filter(function(x){ return x.id!==id; });
+        markDirty(); render(); closeSheet(); toast("Persona borrada.");
+      });
+    }
+    else if (action==="add-expense") expenseForm(null);
+    else if (action==="edit-expense"){ var e1=findExpense(id); if (e1) expenseForm(e1); }
+    else if (action==="pay-expense"){ var e2=findExpense(id); if (e2) payExpenseForm(e2,true); }
+    else if (action==="unpay-expense"){ var e3=findExpense(id); if (e3) payExpenseForm(e3,false); }
+    else if (action==="delete-expense"){
+      var e4=findExpense(id);
+      if (e4) confirmSheet("Borrar gasto", "Se eliminará «"+e4.name+"».", "Sí, borrar", function(){
+        state.expenses = state.expenses.filter(function(x){ return x.id!==id; });
+        markDirty(); render(); closeSheet(); toast("Gasto borrado.");
+      });
+    }
+    else if (action==="export") exportData();
+    else if (action==="export-csv") exportCSV();
+    else if (action==="print-pdf") window.print();
+    else if (action==="import") $("#importFile").click();
+    else if (action==="download-app") downloadApp();
+    else if (action==="reset"){
+      confirmSheet("Empezar de cero", "Se borrarán todos los datos actuales en pantalla y volverá a los valores iniciales.", "Sí, borrar todo", function(){
+        state = initialState(); applyTheme(); markDirty(); render(); closeSheet(); goTab("inicio"); toast("Datos reiniciados.");
+      });
+    }
   });
 
-  renderInputs();
-  renderTodo();
+  ["#simAmount","#simYears","#simRate"].forEach(function(sel){
+    $(sel).addEventListener("input", function(){
+      state.sim = { years:num($("#simYears").value)||30, rate:num($("#simRate").value)>=0?num($("#simRate").value):2.8 };
+      renderSim();
+    });
+  });
+  ["#mvSearch","#mvPlace","#mvType"].forEach(function(sel){
+    $(sel).addEventListener("input", renderMovements);
+    $(sel).addEventListener("change", renderMovements);
+  });
+
+  $("#currencySelect").addEventListener("change", function(){
+    state.settings.currency = this.value; markDirty(); render(); toast("Moneda actualizada a "+this.value+".");
+  });
+  $("#darkToggle").addEventListener("change", function(){
+    state.settings.dark = this.checked; applyTheme(); markDirty();
+  });
+  $("#privacyToggle").addEventListener("change", function(){
+    state.settings.privacy = this.checked; markDirty(); renderProfile();
+  });
+  $("#secondsToggle").addEventListener("change", function(){
+    state.settings.showSeconds = this.checked; markDirty(); updateClock();
+  });
+  $("#photoInput").addEventListener("change", function(){
+    var f = this.files && this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){ state.profile.photo = String(r.result); markDirty(); renderProfile(); toast("Fotografía actualizada."); };
+    r.readAsDataURL(f);
+    this.value = "";
+  });
+  $("#importFile").addEventListener("change", function(){
+    if (this.files && this.files[0]) importData(this.files[0]);
+    this.value = "";
+  });
+
+  render();
 })();
 </script>
 </body>
