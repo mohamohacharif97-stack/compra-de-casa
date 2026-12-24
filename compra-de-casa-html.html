@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Compra de casa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef3f1; --card:#ffffff; --ink:#14231e; --muted:#5a6d66;
+    --line:#d8e2dd; --brand:#0c6b4f; --brand-ink:#ffffff; --brand-soft:#e2f0ea;
+    --warn-bg:#fff3d6; --warn-ink:#6b4e00; --warn-line:#e8c96a;
+    --danger:#b3261e; --ok:#0c6b4f; --input-bg:#f7faf8;
+    --shadow:0 2px 14px rgba(20,35,30,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1512; --card:#18211d; --ink:#eef4f1; --muted:#a7bab1;
+      --line:#2b3a33; --brand:#2fae82; --brand-ink:#07130e; --brand-soft:#1d332a;
+      --warn-bg:#3a2f10; --warn-ink:#ffd97a; --warn-line:#7a6420;
+      --danger:#ff8a80; --ok:#2fae82; --input-bg:#101915;
+      --shadow:0 2px 14px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    font-size:17px; line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  h1,h2,h3,.big{font-family:"Archivo",-apple-system,sans-serif}
+  main{max-width:760px;margin:0 auto;padding:16px 14px 48px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:18px 16px;margin:14px 0;box-shadow:var(--shadow)}
+  h2{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+  /* Resumen */
+  .resumen{background:var(--brand);color:var(--brand-ink);border:none}
+  .resumen .sub{color:inherit;opacity:.85}
+  .falta-label{font-size:16px;font-weight:600;opacity:.9}
+  .falta{font-size:clamp(40px,11vw,58px);font-weight:800;line-height:1.05;margin:2px 0 10px;
+    font-variant-numeric:tabular-nums}
+  .barra{height:18px;border-radius:999px;background:rgba(127,127,127,.35);overflow:hidden}
+  .barra>div{height:100%;background:#ffd166;border-radius:999px;transition:width .35s ease;min-width:0}
+  @media (prefers-reduced-motion:reduce){.barra>div{transition:none}}
+  .pct{font-weight:700;margin-top:6px}
+  .cifras{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .cifra{background:rgba(127,127,127,.16);border-radius:14px;padding:12px}
+  .cifra .k{font-size:14px;opacity:.9}
+  .cifra .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .desglose{margin:16px 0 0;padding:0;list-style:none;font-size:16px}
+  .desglose li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;
+    border-top:1px solid rgba(127,127,127,.3)}
+  .desglose b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .aviso{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);
+    border-radius:14px;padding:12px 14px;margin-top:14px;font-size:16px}
+  .aviso b{display:block}
+  /* Formularios */
+  label{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}
+  input,select{width:100%;min-height:48px;font-size:17px;color:var(--ink);
+    background:var(--input-bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+  input:focus,select:focus{outline:3px solid var(--brand-soft);border-color:var(--brand)}
+  .fila{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:520px){.fila{grid-template-columns:1fr}}
+  button{min-height:48px;font-size:17px;font-weight:700;border-radius:12px;border:none;
+    cursor:pointer;padding:10px 18px;font-family:inherit}
+  .btn{background:var(--brand);color:var(--brand-ink);width:100%;margin-top:16px}
+  .btn:active{opacity:.85}
+  .btn-suave{background:var(--brand-soft);color:var(--ink);width:100%}
+  .btn-borrar{background:transparent;color:var(--danger);min-height:40px;
+    font-size:15px;padding:6px 10px}
+  .nota{color:var(--muted);font-size:15px;margin:10px 0 0}
+  /* Listas */
+  .item{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+  .item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .item-nombre{font-weight:800;font-size:19px;font-family:"Archivo",sans-serif;word-break:break-word}
+  .item-cant{font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mini{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;text-align:center}
+  .mini>div{background:var(--input-bg);border-radius:10px;padding:8px 4px}
+  .mini .k{font-size:13px;color:var(--muted)}
+  .mini .v{font-weight:800;font-variant-numeric:tabular-nums}
+  .mini .v.deuda{color:var(--danger)}
+  .mini .v.ok{color:var(--ok)}
+  .hist{list-style:none;margin:10px 0 0;padding:0;font-size:15px}
+  .hist li{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    padding:6px 0;border-top:1px solid var(--line)}
+  .hist b{font-variant-numeric:tabular-nums}
+  .vacio{color:var(--muted);margin:12px 0 0}
+  .estado{font-size:14px;font-weight:700;border-radius:999px;padding:4px 12px;white-space:nowrap;flex:none;align-self:center}
+  .estado.pagado{background:var(--brand-soft);color:var(--ok)}
+  .estado.pendiente{background:var(--warn-bg);color:var(--warn-ink)}
+  .acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .acciones button{flex:1}
+  .pill{display:inline-block;font-size:14px;font-weight:700;border-radius:999px;
+    padding:5px 12px;background:var(--warn-bg);color:var(--warn-ink)}
+  .pill.ok{background:var(--brand-soft);color:var(--ok)}
+  details>summary{min-height:48px;display:flex;align-items:center;cursor:pointer;
+    font-family:"Archivo",sans-serif;font-weight:800;font-size:22px;list-style:none}
+  details>summary::-webkit-details-marker{display:none}
+  details>summary::after{content:"▾";margin-left:auto;color:var(--muted)}
+  details[open]>summary::after{content:"▴"}
+  .total-linea{display:flex;justify-content:space-between;font-size:18px;font-weight:800;
+    margin-top:16px;padding-top:12px;border-top:2px solid var(--line)}
+  .total-linea b{font-variant-numeric:tabular-nums}
+  @media print{.btn,.btn-suave,.btn-borrar,.acciones{display:none}}
+</style>
+</head>
+<body>
+<main>
+
+  <!-- RESUMEN -->
+  <section class="resumen" aria-label="Resumen">
+    <div class="falta-label" id="faltaLabel">Te falta juntar</div>
+    <div class="falta" id="falta">—</div>
+    <div class="barra" role="progressbar" aria-label="Progreso hacia el objetivo"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barraWrap">
+      <div id="barra" style="width:0%"></div>
+    </div>
+    <div class="pct" id="pct">0% del objetivo</div>
+    <div class="cifras">
+      <div class="cifra"><div class="k">Objetivo en mano</div><div class="v" id="objetivo">—</div></div>
+      <div class="cifra"><div class="k">Ya tienes + ya pagado</div><div class="v" id="conseguido">—</div></div>
+      <div class="cifra"><div class="k">Dinero que tienes hoy</div><div class="v" id="tengo">—</div></div>
+      <div class="cifra"><div class="k">Ya pagado</div><div class="v" id="pagado">—</div></div>
+    </div>
+    <ul class="desglose" id="desglose"></ul>
+    <div class="aviso" id="avisoHipoteca" hidden></div>
+  </section>
+
+  <!-- CAMBIAR PRECIOS -->
+  <section>
+    <details id="preciosBox" open>
+      <summary>Cambiar precios</summary>
+      <p class="sub">Cambia cualquier cantidad y todo se calcula solo.</p>
+      <div class="fila">
+        <div><label for="pTotal">Precio total de la casa (€)</label>
+          <input id="pTotal" type="number" inputmode="decimal" min="0" step="any"></div>
+        <div><label for="pFuera">Fuera de escritura (€)</label>
+          <input id="pFuera" type="number" inputmode="decimal" min="0" step="any"></div>
+      </div>
+      <div class="fila">
+        <div><label for="pEscritura">En escritura (€)</label>
+          <input id="pEscritura" type="number" inputmode="decimal" min="0" step="any"></div>
+        <div><label for="pHipoteca">Hipoteca del banco (€)</label>
+          <input id="pHipoteca" type="number" inputmode="decimal" min="0" step="any"></div>
+      </div>
+      <div class="fila">
+        <div><label for="pImpuesto">Impuesto de compra (€)</label>
+          <input id="pImpuesto" type="number" inputmode="decimal" min="0" step="any"></div>
+        <div><label for="pNotaria">Notario y registro (€)</label>
+          <input id="pNotaria" type="number" inputmode="decimal" min="0" step="any"></div>
+      </div>
+      <p class="nota">El impuesto se pone solo al 10% de la escritura. Si el banco o la
+        gestoría te dan otra cantidad, escríbela encima.</p>
+    </details>
+  </section>
+
+  <!-- MI DINERO -->
+  <section>
+    <h2>Mi dinero</h2>
+    <p class="sub">El dinero tuyo que tienes hoy. No apuntes aquí el dinero que te
+      presta la gente: eso va en su nombre, abajo.</p>
+    <div class="fila">
+      <div><label for="dineroCasa">En casa (€)</label>
+        <input id="dineroCasa" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+      <div><label for="dineroBanco">En el banco (€)</label>
+        <input id="dineroBanco" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+    </div>
+    <div class="total-linea"><span>Mi dinero en total</span><b id="miDineroTotal">0 €</b></div>
+  </section>
+
+  <!-- GENTE QUE ME PRESTA -->
+  <section>
+    <h2>Gente que me presta</h2>
+    <p class="sub">Familia y amigos. Este dinero suma para el objetivo, y aquí
+      apuntas lo que vas devolviendo a cada persona.</p>
+    <div id="personas"></div>
+    <p class="vacio" id="personasVacio">Todavía no has apuntado a nadie.</p>
+    <div class="total-linea"><span>Me falta devolver en total</span><b id="deudaTotal">0 €</b></div>
+
+    <label for="nuevaPersonaNombre">Nombre de la persona</label>
+    <input id="nuevaPersonaNombre" type="text" placeholder="Ej.: mi padre" autocomplete="off">
+    <label for="nuevaPersonaCantidad">Cuánto te presta (€)</label>
+    <input id="nuevaPersonaCantidad" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+    <button class="btn" id="btnPersona" type="button">Añadir persona</button>
+  </section>
+
+  <!-- GASTOS Y PAGOS -->
+  <section>
+    <h2>Gastos y pagos</h2>
+    <p class="sub">Arras, pagos de la casa y gastos nuevos. Cuando pagues algo,
+      márcalo como pagado y suma para el objetivo.</p>
+    <div id="gastos"></div>
+    <p class="vacio" id="gastosVacio">No hay gastos apuntados.</p>
+    <div class="total-linea"><span>Pendiente de pagar</span><b id="pendienteTotal">0 €</b></div>
+
+    <label for="nuevoGastoNombre">Qué es</label>
+    <input id="nuevoGastoNombre" type="text" placeholder="Ej.: mudanza" autocomplete="off">
+    <div class="fila">
+      <div><label for="nuevoGastoCantidad">Cantidad (€)</label>
+        <input id="nuevoGastoCantidad" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+      <div><label for="nuevoGastoTipo">Tipo</label>
+        <select id="nuevoGastoTipo">
+          <option value="extra">Gasto nuevo (suma al coste)</option>
+          <option value="precio">Parte del precio / impuesto / notario</option>
+        </select></div>
+    </div>
+    <button class="btn" id="btnGasto" type="button">Añadir gasto</button>
+    <p class="nota">El impuesto y el notario ya están en «Cambiar precios»: no los
+      añadas otra vez como gasto nuevo.</p>
+  </section>
+
+  <!-- GUARDAR -->
+  <section>
+    <h2>Guardar mis datos</h2>
+    <p class="sub">Descarga tu archivo de datos y guárdalo en tu móvil. La próxima
+      vez, ábrelo aquí y sigue donde estabas.</p>
+    <span class="pill ok" id="estadoGuardado">Sin cambios</span>
+    <button class="btn" id="btnDescargar" type="button">Descargar mis datos</button>
+    <label for="archivoDatos">Abrir mis datos guardados</label>
+    <input id="archivoDatos" type="file" accept=".json,application/json">
+    <button class="btn-suave" id="btnCopiar" type="button" style="margin-top:16px">Copiar resumen</button>
+    <p class="nota" id="copiadoNota" hidden>Resumen copiado.</p>
+    <button class="btn-borrar" id="btnReiniciar" type="button" style="margin-top:10px">Empezar de cero</button>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var eur = new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+  function fmt(n){ return eur.format(Math.round(n||0)); }
+  function num(v){ var n = parseFloat(String(v).replace(",",".")); return isNaN(n)||n<0 ? 0 : n; }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+  function hoy(){ var d=new Date(); return d.getFullYear()+"-"+
+    String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function fechaBonita(f){
+    if(!f) return "";
+    var p=f.split("-"); if(p.length!==3) return f;
+    return p[2]+"/"+p[1]+"/"+p[0];
+  }
+
+  function estadoInicial(){
+    return {
+      precios:{ total:194000, fuera:40000, escritura:154000, hipoteca:150000,
+                impuesto:15400, notaria:2000, impuestoManual:false },
+      dinero:{ casa:0, banco:0 },
+      personas:[],
+      gastos:[
+        {id:uid(), nombre:"Arras ya pagadas", cantidad:2000, tipo:"precio", pagado:true},
+        {id:uid(), nombre:"Arras al firmar el contrato (30 dic)", cantidad:16000, tipo:"precio", pagado:false}
+      ]
+    };
+  }
+  var S = estadoInicial();
+  var sucio = false;
+
+  function calc(){
+    var p=S.precios;
+    var prestado=0, devuelto=0;
+    S.personas.forEach(function(per){
+      prestado+=per.prestado;
+      per.devoluciones.forEach(function(d){ devuelto+=d.cantidad; });
+    });
+    var gastosExtra=0, pagado=0, pendiente=0;
+    S.gastos.forEach(function(g){
+      if(g.tipo==="extra") gastosExtra+=g.cantidad;
+      if(g.pagado) pagado+=g.cantidad; else pendiente+=g.cantidad;
+    });
+    var coste = p.total + p.impuesto + p.notaria + gastosExtra;
+    var objetivo = Math.max(coste - p.hipoteca, 0);
+    var miDinero = S.dinero.casa + S.dinero.banco;
+    var tengo = miDinero + prestado;
+    var conseguido = tengo + pagado;
+    var falta = objetivo - conseguido;
+    return {prestado:prestado, devuelto:devuelto, deuda:prestado-devuelto,
+      gastosExtra:gastosExtra, pagado:pagado, pendiente:pendiente, coste:coste,
+      objetivo:objetivo, miDinero:miDinero, tengo:tengo, conseguido:conseguido,
+      falta:falta, pct: objetivo>0 ? Math.min(conseguido/objetivo*100,100) : 100};
+  }
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  function marcarSucio(){
+    sucio = true;
+    var el=$("estadoGuardado");
+    el.textContent="Cambios sin guardar: descarga tus datos";
+    el.className="pill";
+  }
+
+  function renderResumen(){
+    var c=calc(), p=S.precios;
+    if(c.falta>0){
+      $("faltaLabel").textContent="Te falta juntar";
+      $("falta").textContent=fmt(c.falta);
+    }else{
+      $("faltaLabel").textContent="Objetivo conseguido. Te sobran";
+      $("falta").textContent=fmt(-c.falta);
+    }
+    $("barra").style.width=c.pct+"%";
+    $("barraWrap").setAttribute("aria-valuenow",Math.round(c.pct));
+    $("pct").textContent=Math.round(c.pct)+"% del objetivo";
+    $("objetivo").textContent=fmt(c.objetivo);
+    $("conseguido").textContent=fmt(c.conseguido);
+    $("tengo").textContent=fmt(c.tengo);
+    $("pagado").textContent=fmt(c.pagado);
+    var filas=[
+      ["Precio total de la casa", p.total],
+      ["En escritura", p.escritura],
+      ["Fuera de escritura", p.fuera],
+      ["Impuesto de compra", p.impuesto],
+      ["Notario y registro", p.notaria]
+    ];
+    if(c.gastosExtra>0) filas.push(["Gastos nuevos", c.gastosExtra]);
+    filas.push(["Coste total", c.coste]);
+    filas.push(["Hipoteca del banco", -p.hipoteca]);
+    filas.push(["Necesitas en mano", c.objetivo]);
+    $("desglose").innerHTML=filas.map(function(f){
+      return "<li><span>"+esc(f[0])+"</span><b>"+(f[1]<0?"− ":"")+fmt(Math.abs(f[1]))+"</b></li>";
+    }).join("");
+    var max80 = p.escritura*0.8;
+    var aviso=$("avisoHipoteca");
+    if(p.hipoteca>max80 && p.escritura>0){
+      aviso.hidden=false;
+      aviso.innerHTML="<b>Ojo con la hipoteca</b>El banco te da "+fmt(p.hipoteca)+
+        ", pero normalmente presta como máximo el 80% de la escritura: "+fmt(max80)+
+        ". Confírmalo con el banco antes de firmar las arras.";
+    }else{ aviso.hidden=true; }
+    $("miDineroTotal").textContent=fmt(c.miDinero);
+    $("deudaTotal").textContent=fmt(Math.max(c.deuda,0));
+    $("pendienteTotal").textContent=fmt(c.pendiente);
+  }
+
+  function renderPersonas(){
+    var cont=$("personas");
+    $("personasVacio").style.display=S.personas.length?"none":"block";
+    cont.innerHTML=S.personas.map(function(per){
+      var dev=per.devoluciones.reduce(function(a,d){return a+d.cantidad;},0);
+      var falta=Math.max(per.prestado-dev,0);
+      var hist=per.devoluciones.map(function(d){
+        return "<li><span>"+esc(fechaBonita(d.fecha))+(d.nota?" · "+esc(d.nota):"")+
+          "</span><span><b>"+fmt(d.cantidad)+"</b> "+
+          "<button type='button' class='btn-borrar' data-borrar-dev='"+per.id+":"+d.id+
+          "' aria-label='Borrar esta devolución'>Borrar</button></span></li>";
+      }).join("");
+      return "<div class='item'>"+
+        "<div class='item-top'><span class='item-nombre'>"+esc(per.nombre)+"</span>"+
+        "<button type='button' class='btn-borrar' data-borrar-persona='"+per.id+"'>Borrar</button></div>"+
+        "<div class='mini'>"+
+          "<div><div class='k'>Te presta</div><div class='v'>"+fmt(per.prestado)+"</div></div>"+
+          "<div><div class='k'>Devuelto</div><div class='v ok'>"+fmt(dev)+"</div></div>"+
+          "<div><div class='k'>Falta devolver</div><div class='v "+(falta>0?"deuda":"ok")+"'>"+fmt(falta)+"</div></div>"+
+        "</div>"+
+        (hist?"<ul class='hist'>"+hist+"</ul>":"")+
+        "<label for='dev-"+per.id+"'>Dinero que le devuelves (€)</label>"+
+        "<input id='dev-"+per.id+"' type='number' inputmode='decimal' min='0' step='any' placeholder='0'>"+
+        "<div class='fila'>"+
+          "<div><label for='devf-"+per.id+"'>Fecha</label>"+
+          "<input id='devf-"+per.id+"' type='date' value='"+hoy()+"'></div>"+
+          "<div><label for='devn-"+per.id+"'>Nota (si quieres)</label>"+
+          "<input id='devn-"+per.id+"' type='text' placeholder='Ej.: primer pago'></div>"+
+        "</div>"+
+        "<button type='button' class='btn' data-add-dev='"+per.id+"'>Añadir devolución</button>"+
+      "</div>";
+    }).join("");
+  }
+
+  function renderGastos(){
+    var cont=$("gastos");
+    $("gastosVacio").style.display=S.gastos.length?"none":"block";
+    cont.innerHTML=S.gastos.map(function(g){
+      return "<div class='item'>"+
+        "<div class='item-top'><span class='item-nombre'>"+esc(g.nombre)+"</span>"+
+        "<span class='item-cant'>"+fmt(g.cantidad)+"</span></div>"+
+        "<div class='acciones'>"+
+          "<span class='estado "+(g.pagado?"pagado":"pendiente")+"'>"+
+            (g.pagado?"Pagado":"Pendiente")+"</span>"+
+          "<button type='button' class='btn-suave' data-toggle-gasto='"+g.id+"'>"+
+            (g.pagado?"Marcar pendiente":"Marcar pagado")+"</button>"+
+          "<button type='button' class='btn-borrar' data-borrar-gasto='"+g.id+"'>Borrar</button>"+
+        "</div></div>";
+    }).join("");
+  }
+
+  function renderInputs(){
+    $("pTotal").value=S.precios.total;
+    $("pFuera").value=S.precios.fuera;
+    $("pEscritura").value=S.precios.escritura;
+    $("pHipoteca").value=S.precios.hipoteca;
+    $("pImpuesto").value=S.precios.impuesto;
+    $("pNotaria").value=S.precios.notaria;
+    $("dineroCasa").value=S.dinero.casa||"";
+    $("dineroBanco").value=S.dinero.banco||"";
+  }
+  function renderTodo(){ renderResumen(); renderPersonas(); renderGastos(); }
+
+  /* Precios */
+  function precioCambiado(campo){
+    var p=S.precios;
+    if(campo==="total"){ p.total=num($("pTotal").value); p.escritura=Math.max(p.total-p.fuera,0); }
+    if(campo==="fuera"){ p.fuera=num($("pFuera").value); p.escritura=Math.max(p.total-p.fuera,0); }
+    if(campo==="escritura"){ p.escritura=num($("pEscritura").value); p.fuera=Math.max(p.total-p.escritura,0); }
+    if(campo==="hipoteca") p.hipoteca=num($("pHipoteca").value);
+    if(campo==="impuesto"){ p.impuesto=num($("pImpuesto").value); p.impuestoManual=true; }
+    if(campo==="notaria") p.notaria=num($("pNotaria").value);
+    if(!p.impuestoManual) p.impuesto=Math.round(p.escritura*0.10);
+    /* Actualiza los campos que se han calculado solos, sin tocar el que escribes */
+    if(campo!=="escritura") $("pEscritura").value=p.escritura;
+    if(campo!=="fuera") $("pFuera").value=p.fuera;
+    if(campo!=="impuesto") $("pImpuesto").value=p.impuesto;
+    marcarSucio(); renderResumen();
+  }
+  [["pTotal","total"],["pFuera","fuera"],["pEscritura","escritura"],
+   ["pHipoteca","hipoteca"],["pImpuesto","impuesto"],["pNotaria","notaria"]
+  ].forEach(function(par){
+    $(par[0]).addEventListener("input",function(){ precioCambiado(par[1]); });
+  });
+
+  /* Mi dinero */
+  $("dineroCasa").addEventListener("input",function(){
+    S.dinero.casa=num(this.value); marcarSucio(); renderResumen(); });
+  $("dineroBanco").addEventListener("input",function(){
+    S.dinero.banco=num(this.value); marcarSucio(); renderResumen(); });
+
+  /* Personas */
+  $("btnPersona").addEventListener("click",function(){
+    var nombre=$("nuevaPersonaNombre").value.trim();
+    var cantidad=num($("nuevaPersonaCantidad").value);
+    if(!nombre){ $("nuevaPersonaNombre").focus(); return; }
+    S.personas.push({id:uid(),nombre:nombre,prestado:cantidad,devoluciones:[]});
+    $("nuevaPersonaNombre").value=""; $("nuevaPersonaCantidad").value="";
+    marcarSucio(); renderTodo();
+  });
+
+  /* Gastos */
+  $("btnGasto").addEventListener("click",function(){
+    var nombre=$("nuevoGastoNombre").value.trim();
+    var cantidad=num($("nuevoGastoCantidad").value);
+    if(!nombre){ $("nuevoGastoNombre").focus(); return; }
+    S.gastos.push({id:uid(),nombre:nombre,cantidad:cantidad,
+      tipo:$("nuevoGastoTipo").value,pagado:false});
+    $("nuevoGastoNombre").value=""; $("nuevoGastoCantidad").value="";
+    marcarSucio(); renderTodo();
+  });
+
+  /* Botones dentro de las listas */
+  document.addEventListener("click",function(e){
+    var t=e.target;
+    if(t.hasAttribute("data-add-dev")){
+      var pid=t.getAttribute("data-add-dev");
+      var per=S.personas.filter(function(x){return x.id===pid;})[0];
+      if(!per) return;
+      var cant=num($("dev-"+pid).value);
+      if(cant<=0){ $("dev-"+pid).focus(); return; }
+      per.devoluciones.push({id:uid(),cantidad:cant,
+        fecha:$("devf-"+pid).value||hoy(), nota:$("devn-"+pid).value.trim()});
+      marcarSucio(); renderTodo();
+    }
+    if(t.hasAttribute("data-borrar-dev")){
+      var partes=t.getAttribute("data-borrar-dev").split(":");
+      var p2=S.personas.filter(function(x){return x.id===partes[0];})[0];
+      if(p2) p2.devoluciones=p2.devoluciones.filter(function(d){return d.id!==partes[1];});
+      marcarSucio(); renderTodo();
+    }
+    if(t.hasAttribute("data-borrar-persona")){
+      S.personas=S.personas.filter(function(x){return x.id!==t.getAttribute("data-borrar-persona");});
+      marcarSucio(); renderTodo();
+    }
+    if(t.hasAttribute("data-toggle-gasto")){
+      var g=S.gastos.filter(function(x){return x.id===t.getAttribute("data-toggle-gasto");})[0];
+      if(g) g.pagado=!g.pagado;
+      marcarSucio(); renderTodo();
+    }
+    if(t.hasAttribute("data-borrar-gasto")){
+      S.gastos=S.gastos.filter(function(x){return x.id!==t.getAttribute("data-borrar-gasto");});
+      marcarSucio(); renderTodo();
+    }
+  });
+
+  /* Guardar / abrir archivo */
+  $("btnDescargar").addEventListener("click",function(){
+    var blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="compra-de-casa-datos.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+    sucio=false;
+    var el=$("estadoGuardado");
+    el.textContent="Datos descargados"; el.className="pill ok";
+  });
+  $("archivoDatos").addEventListener("change",function(){
+    var f=this.files && this.files[0];
+    if(!f) return;
+    var lector=new FileReader();
+    lector.onload=function(){
+      try{
+        var datos=JSON.parse(lector.result);
+        if(!datos || !datos.precios || !datos.dinero) throw new Error("mal");
+        S=datos;
+        S.personas=S.personas||[]; S.gastos=S.gastos||[];
+        sucio=false;
+        var el=$("estadoGuardado");
+        el.textContent="Datos abiertos"; el.className="pill ok";
+        renderInputs(); renderTodo();
+      }catch(err){
+        var el2=$("estadoGuardado");
+        el2.textContent="Ese archivo no es de esta app"; el2.className="pill";
+      }
+    };
+    lector.readAsText(f);
+    this.value="";
+  });
+
+  $("btnCopiar").addEventListener("click",function(){
+    var c=calc(), p=S.precios;
+    var lineas=[
+      "Compra de casa",
+      "Precio total: "+fmt(p.total)+" (escritura "+fmt(p.escritura)+", fuera "+fmt(p.fuera)+")",
+      "Impuesto: "+fmt(p.impuesto)+" · Notario: "+fmt(p.notaria),
+      "Hipoteca: "+fmt(p.hipoteca),
+      "Objetivo en mano: "+fmt(c.objetivo),
+      "Tengo hoy: "+fmt(c.tengo)+" (casa "+fmt(S.dinero.casa)+", banco "+
+        fmt(S.dinero.banco)+", prestado "+fmt(c.prestado)+")",
+      "Ya pagado: "+fmt(c.pagado),
+      c.falta>0 ? "Me falta juntar: "+fmt(c.falta) : "Objetivo conseguido, sobran "+fmt(-c.falta),
+      "Me falta devolver a la gente: "+fmt(Math.max(c.deuda,0))
+    ];
+    S.personas.forEach(function(per){
+      var dev=per.devoluciones.reduce(function(a,d){return a+d.cantidad;},0);
+      lineas.push("- "+per.nombre+": prestó "+fmt(per.prestado)+
+        ", devuelto "+fmt(dev)+", falta "+fmt(Math.max(per.prestado-dev,0)));
+    });
+    var texto=lineas.join("\n");
+    function listo(){ $("copiadoNota").hidden=false; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(texto).then(listo,listo);
+    }else{
+      var ta=document.createElement("textarea");
+      ta.value=texto; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); }catch(e){}
+      ta.remove(); listo();
+    }
+  });
+
+  var reiniciarArmado=false;
+  $("btnReiniciar").addEventListener("click",function(){
+    if(!reiniciarArmado){
+      reiniciarArmado=true;
+      this.textContent="Seguro: borrar todo y empezar de cero";
+      return;
+    }
+    S=estadoInicial(); reiniciarArmado=false;
+    this.textContent="Empezar de cero";
+    marcarSucio(); renderInputs(); renderTodo();
+    window.scrollTo(0,0);
+  });
+
+  renderInputs();
+  renderTodo();
+})();
+</script>
+</body>
+</html>
